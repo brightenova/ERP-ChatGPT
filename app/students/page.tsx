@@ -1,4 +1,5 @@
 "use client";
+import "./students.css";
 import { useMemo,useState } from "react";
 import { Search,Plus,Download,SlidersHorizontal,ChevronDown,ChevronLeft,ChevronRight,MoreHorizontal,Eye,Edit3,FileText,UserRound,Phone,Mail,MapPin,CalendarDays,ArrowLeft,Check, X } from "lucide-react";
 type Student={id:string,name:string,initials:string,gender:string,className:string,section:string,guardian:string,phone:string,email:string,admission:string,status:"Active"|"Pending"|"Inactive",fee:string};
