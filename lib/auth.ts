@@ -4,7 +4,8 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { connectToDatabase } from "@/lib/db";
 import User from "@/models/User";
-import type { Role, PermissionSet } from "@/lib/permissions";
+import { authConfig } from "@/lib/auth.config";
+import type { Role, PermissionSet } from "@/lib/access-control";
 
 const credentialsSchema = z.object({
   email: z.string().email().max(254),
@@ -12,8 +13,7 @@ const credentialsSchema = z.object({
 });
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  session: { strategy: "jwt", maxAge: 60 * 60 * 8 },
-  pages: { signIn: "/login" },
+  ...authConfig,
   providers: [
     Credentials({
       name: "School account",
@@ -24,20 +24,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       async authorize(rawCredentials) {
         const parsed = credentialsSchema.safeParse(rawCredentials);
         if (!parsed.success) return null;
-
         await connectToDatabase();
         const user = await User.findOne({
           email: parsed.data.email.toLowerCase(),
           isActive: true,
         }).select("+passwordHash");
-
         if (!user) return null;
         const valid = await bcrypt.compare(parsed.data.password, user.passwordHash);
         if (!valid) return null;
-
         user.lastLoginAt = new Date();
         await user.save();
-
         const permissions = Object.fromEntries(user.permissions ?? []) as PermissionSet;
         return {
           id: user._id.toString(),
@@ -50,27 +46,4 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
-  callbacks: {
-    authorized({ auth }) {
-      return Boolean(auth?.user);
-    },
-    async jwt({ token, user }) {
-      if (user) {
-        token.id = user.id;
-        token.role = user.role;
-        token.permissions = user.permissions;
-        token.mustChangePassword = user.mustChangePassword;
-      }
-      return token;
-    },
-    async session({ session, token }) {
-      if (session.user) {
-        session.user.id = token.id as string;
-        session.user.role = token.role as Role;
-        session.user.permissions = token.permissions as PermissionSet;
-        session.user.mustChangePassword = Boolean(token.mustChangePassword);
-      }
-      return session;
-    },
-  },
 });
