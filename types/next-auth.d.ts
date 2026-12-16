@@ -1,5 +1,5 @@
 import type { DefaultSession } from "next-auth";
-import type { Role, PermissionSet } from "@/lib/permissions";
+import type { Role, PermissionSet } from "@/lib/access-control";
 
 declare module "next-auth" {
   interface User {
