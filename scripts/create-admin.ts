@@ -1,4 +1,6 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+dotenv.config({ path: ".env.local" });
+dotenv.config();
 import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { connectToDatabase } from "../lib/db";
