@@ -14,17 +14,18 @@ export async function GET(request: NextRequest) {
     await requirePermission("reports");
     const parsed = reportFilters(request.nextUrl.searchParams);
     if ("error" in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 });
-    const params = request.nextUrl.searchParams;
-    const classId = params.get("classId");
+    const classId = request.nextUrl.searchParams.get("classId");
     if (classId && !Types.ObjectId.isValid(classId)) return NextResponse.json({ error: "Invalid class identifier." }, { status: 400 });
     await connectToDatabase();
     const examMatch: Record<string, unknown> = { status: "published" };
-    const resultMatch: Record<string, unknown> = {};
-    if (parsed.academicYearId) { examMatch.academicYearId = parsed.academicYearId; resultMatch.academicYearId = parsed.academicYearId; }
-    if (classId) { examMatch.classId = new Types.ObjectId(classId); resultMatch.classId = new Types.ObjectId(classId); }
+    if (parsed.academicYearId) examMatch.academicYearId = parsed.academicYearId;
+    if (classId) examMatch.classId = new Types.ObjectId(classId);
     if (parsed.dateFilter) examMatch.publishedAt = parsed.dateFilter;
-    const [examinations, outcomes, grades, classPerformance] = await Promise.all([
-      Examination.find(examMatch).select("name examType className academicYearName startDate publishedAt").sort({ publishedAt: -1 }).lean(),
+    const examinations = await Examination.find(examMatch).select("name examType className academicYearName startDate publishedAt").sort({ publishedAt: -1 }).lean();
+    const publishedIds = examinations.map(exam => exam._id);
+    const resultMatch: Record<string, unknown> = { examinationId: { $in: publishedIds } };
+    if (classId) resultMatch.classId = new Types.ObjectId(classId);
+    const [outcomes, grades, classPerformance] = await Promise.all([
       ExamResult.aggregate([{ $match: resultMatch }, { $group: { _id: null, students: { $sum: 1 }, passed: { $sum: { $cond: [{ $eq: ["$result", "pass"] }, 1, 0] } }, failed: { $sum: { $cond: [{ $eq: ["$result", "fail"] }, 1, 0] } }, averagePercentage: { $avg: "$percentage" } } }]),
       ExamResult.aggregate([{ $match: resultMatch }, { $group: { _id: "$grade", count: { $sum: 1 } } }, { $sort: { _id: 1 } }]),
       ExamResult.aggregate([{ $match: resultMatch }, { $group: { _id: { className: "$className", section: "$section" }, students: { $sum: 1 }, passed: { $sum: { $cond: [{ $eq: ["$result", "pass"] }, 1, 0] } }, averagePercentage: { $avg: "$percentage" } } }, { $sort: { "_id.className": 1, "_id.section": 1 } }]),
