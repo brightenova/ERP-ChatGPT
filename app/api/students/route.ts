@@ -40,6 +40,7 @@ export async function GET(request: NextRequest) {
       { name: { $regex: search.slice(0, 80), $options: "i" } },
       { admissionNumber: { $regex: search.slice(0, 80), $options: "i" } },
       { guardianPhone: { $regex: search.slice(0, 80), $options: "i" } },
+      { guardianName: { $regex: search.slice(0, 80), $options: "i" } },
     ];
     for (const key of ["classId", "academicYearId"] as const) {
       const value = params.get(key);
