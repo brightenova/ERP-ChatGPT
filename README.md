@@ -71,3 +71,20 @@ Student and application lists support pagination and search; student lists also 
 
 Student/admission endpoints require authenticated module permissions and write audit events for create, update and conversion actions. These APIs are not public admission forms. Before production, add operational rate limiting, validate behavior against a live Atlas database, and run lint/typecheck/build; those checks have not been executed in this repository session.
 
+## Phase 2C — Fees and manual payments APIs
+
+The fee module now includes MongoDB-backed fee structures, student invoices and payment receipts:
+
+| Endpoint | Methods | Permission |
+|---|---|---|
+| `/api/fee-structures` | GET, POST | Fees |
+| `/api/fee-structures/:id` | PATCH | Fees |
+| `/api/fee-invoices` | GET, POST | Fees |
+| `/api/fee-invoices/:id` | GET | Fees |
+| `/api/fee-invoices/:id/payments` | POST | Fees |
+| `/api/fee-payments` | GET | Fees |
+
+Fee structures contain itemized charges linked to a class and academic year. Invoices snapshot the fee items and student/class details at issuance. The API checks that the selected fee structure matches the student's class and academic year, and prevents duplicate invoices for the same student and fee structure. Payments support cash, cheque, UPI and bank transfer; non-cash methods require a transaction or cheque reference. Partial payments update the invoice balance, and receipt numbers are generated from atomic counters. Invoice balance updates and payment creation use a MongoDB transaction to keep both records consistent.
+
+All fee endpoints require the signed-in user's Fees permission and successful writes are audited. The transaction endpoints require a MongoDB Atlas replica set or sharded cluster. No payment gateway or online checkout is included. Before production, test against a live database and run lint, typecheck and production build; these checks have not been executed in this repository session.
+
