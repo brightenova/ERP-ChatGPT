@@ -26,11 +26,14 @@ export async function POST(request: NextRequest) {
     const now = new Date();
     const due = await Notice.find({ status: "scheduled", publishAt: { $lte: now }, $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] }).select("_id noticeNumber").lean();
     if (!due.length) return NextResponse.json({ published: 0 });
-    const ids = due.map(item => item._id);
-    const result = await Notice.updateMany({ _id: { $in: ids }, status: "scheduled" }, { $set: { status: "published", publishedAt: now } });
-    const published = result.modifiedCount;
-    if (published) {
-      await AuditLog.create(due.slice(0, published).map(item => ({
+    const results = await Promise.all(due.map(async item => {
+      const publishedNotice = await Notice.findOneAndUpdate(
+        { _id: item._id, status: "scheduled", publishAt: { $lte: now } },
+        { $set: { status: "published", publishedAt: now } },
+        { new: true, select: "_id" },
+      );
+      if (!publishedNotice) return false;
+      await AuditLog.create({
         actorId: new Types.ObjectId(systemActorId),
         actorName: "System scheduler",
         actorRole: "school_admin",
@@ -38,9 +41,10 @@ export async function POST(request: NextRequest) {
         module: "notices",
         recordId: item._id.toString(),
         metadata: { noticeNumber: item.noticeNumber },
-      })));
-    }
-    return NextResponse.json({ published });
+      });
+      return true;
+    }));
+    return NextResponse.json({ published: results.filter(Boolean).length });
   } catch {
     return NextResponse.json({ error: "Unable to publish scheduled notices." }, { status: 500 });
   }
