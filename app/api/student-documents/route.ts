@@ -5,6 +5,7 @@ import { connectToDatabase } from "@/lib/db";
 import { requirePermission } from "@/lib/permissions";
 import { apiError } from "@/lib/api-response";
 import { writeAuditLog } from "@/lib/audit";
+import { writeAuditLog } from "@/lib/audit";
 import Student from "@/models/Student";
 import StudentDocument from "@/models/StudentDocument";
 
@@ -31,6 +32,7 @@ export async function GET(request: NextRequest) {
       filter.status = status;
     }
     const documents = await StudentDocument.find(filter).sort({ createdAt: -1 }).lean();
+    await writeAuditLog({ action: "student_document_register_viewed", module: "certificates", metadata: { count: documents.length } });
     return NextResponse.json({ documents });
   } catch (error) { return apiError(error); }
 }
