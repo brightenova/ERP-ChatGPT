@@ -91,5 +91,18 @@ Staff profiles include generated employee IDs, contact details, department/desig
 
 File uploads and private document storage are not part of this phase; staff document metadata and private Cloudflare R2 uploads should be added with the dedicated storage implementation rather than accepting public file URLs.
 
+### Phase 2F — Notices and communication
+| Endpoint | Methods | Permission |
+|---|---|---|
+| /api/notices | GET, POST | Notices |
+| /api/notices/:id | GET, PATCH | Notices |
+| /api/notices/publish-due | POST | CRON_SECRET bearer token |
+
+Notices support categories, audience targeting (all students/staff, students, parents, staff, a specific class or hostel residents), pinning, draft/scheduled/published/archived states, publication timestamps and optional expiry. Class-targeted notices are validated against active class records. Published notice content is locked; archive and create a revised notice instead. Status changes and edits are audited.
+
+Scheduled publication is performed by the protected /api/notices/publish-due endpoint. Configure your hosting scheduler to POST to this endpoint with Authorization: Bearer <CRON_SECRET>. Set CRON_SECRET to a long random value. Set SYSTEM_AUDIT_ACTOR_ID to the MongoDB ObjectId of the school administrator account used as the system scheduler's audit actor. The scheduler will not run if either setting is missing or invalid. This endpoint is intended for a trusted server-side scheduler only; do not call it from the browser.
+
+No email, SMS, WhatsApp or parent/student portal delivery is included. Notices are stored in the ERP and can be surfaced in internal staff/admin screens; audience delivery channels are future work.
+
 ## Validation and deployment
 All module APIs enforce server-side permissions and validate request data. Configure MongoDB Atlas for transaction support. No live database integration, lint, typecheck or production build has been executed in this repository session; run these checks before deployment.
