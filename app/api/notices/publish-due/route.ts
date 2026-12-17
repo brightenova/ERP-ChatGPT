@@ -24,28 +24,45 @@ export async function POST(request: NextRequest) {
   try {
     await connectToDatabase();
     const now = new Date();
+    const actorId = new Types.ObjectId(systemActorId);
     const due = await Notice.find({ status: "scheduled", publishAt: { $lte: now }, $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] }).select("_id noticeNumber").lean();
-    if (!due.length) return NextResponse.json({ published: 0 });
-    const results = await Promise.all(due.map(async item => {
-      const publishedNotice = await Notice.findOneAndUpdate(
-        { _id: item._id, status: "scheduled", publishAt: { $lte: now } },
+    const expired = await Notice.find({ status: { $in: ["scheduled", "published"] }, expiresAt: { $lte: now } }).select("_id noticeNumber").lean();
+
+    const publishedResults = await Promise.all(due.map(async item => {
+      const updated = await Notice.findOneAndUpdate(
+        { _id: item._id, status: "scheduled", publishAt: { $lte: now }, $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] },
         { $set: { status: "published", publishedAt: now } },
         { new: true, select: "_id" },
       );
-      if (!publishedNotice) return false;
+      if (!updated) return false;
       await AuditLog.create({
-        actorId: new Types.ObjectId(systemActorId),
-        actorName: "System scheduler",
-        actorRole: "school_admin",
-        action: "notice_auto_published",
-        module: "notices",
-        recordId: item._id.toString(),
-        metadata: { noticeNumber: item.noticeNumber },
+        actorId, actorName: "System scheduler", actorRole: "school_admin",
+        action: "notice_auto_published", module: "notices",
+        recordId: item._id.toString(), metadata: { noticeNumber: item.noticeNumber },
       });
       return true;
     }));
-    return NextResponse.json({ published: results.filter(Boolean).length });
+
+    const archivedResults = await Promise.all(expired.map(async item => {
+      const updated = await Notice.findOneAndUpdate(
+        { _id: item._id, status: { $in: ["scheduled", "published"] }, expiresAt: { $lte: now } },
+        { $set: { status: "archived", archivedAt: now } },
+        { new: true, select: "_id" },
+      );
+      if (!updated) return false;
+      await AuditLog.create({
+        actorId, actorName: "System scheduler", actorRole: "school_admin",
+        action: "notice_auto_archived", module: "notices",
+        recordId: item._id.toString(), metadata: { noticeNumber: item.noticeNumber },
+      });
+      return true;
+    }));
+
+    return NextResponse.json({
+      published: publishedResults.filter(Boolean).length,
+      archived: archivedResults.filter(Boolean).length,
+    });
   } catch {
-    return NextResponse.json({ error: "Unable to publish scheduled notices." }, { status: 500 });
+    return NextResponse.json({ error: "Unable to process scheduled notices." }, { status: 500 });
   }
 }
