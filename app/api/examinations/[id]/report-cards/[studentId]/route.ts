@@ -20,7 +20,7 @@ export async function GET(_request:NextRequest,context:Context){
   if(exam.status!=="published") return NextResponse.json({error:"Report cards are available after publication."},{status:409});
   const result=await ExamResult.findOne({examinationId:id,studentId}).lean();
   if(!result) return NextResponse.json({error:"Result not found."},{status:404});
-  const rankingRows=await ExamResult.find({examinationId:id,classId:result.classId,section:result.section}).sort({totalObtained:-1}).select("totalObtained").lean();
+  const rankingRows=await ExamResult.find({examinationId:id,classId:result.classId}).sort({totalObtained:-1}).select("totalObtained").lean();
   const rank=rankingRows.findIndex(row=>row.totalObtained===result.totalObtained)+1;
   return NextResponse.json({reportCard:{school:"Brighton Academy",examination:exam.name,examType:exam.examType,academicYear:result.academicYearId,className:result.className,section:result.section,studentName:result.studentName,admissionNumber:result.admissionNumber,rollNumber:result.rollNumber,subjects:result.subjectMarks,totalObtained:result.totalObtained,totalMaximum:result.totalMaximum,percentage:result.percentage,grade:result.grade,result:result.result,classRank:rank,publishedAt:exam.publishedAt}});
  }catch(error){return apiError(error);}
