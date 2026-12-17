@@ -70,6 +70,7 @@ export async function POST(request: NextRequest) {
     if (data.status === "scheduled" && (!data.publishAt || data.publishAt <= new Date())) return NextResponse.json({ error: "Scheduled notices require a future publication date and time." }, { status: 400 });
     if (data.status === "published" && data.publishAt && data.publishAt > new Date()) return NextResponse.json({ error: "Use scheduled status for a future publication time." }, { status: 400 });
     if (data.expiresAt && data.publishAt && data.expiresAt <= data.publishAt) return NextResponse.json({ error: "Expiry must be later than publication." }, { status: 400 });
+    if (data.status === "published" && data.expiresAt && data.expiresAt <= new Date()) return NextResponse.json({ error: "Expiry must be in the future." }, { status: 400 });
     await connectToDatabase();
     let classInfo: { _id: Types.ObjectId; name: string } | null = null;
     if (data.classId) {
