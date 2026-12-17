@@ -16,7 +16,7 @@ const yearSchema = z.object({
 
 export async function GET() {
   try {
-    await requirePermission("settings");
+    await requirePermission("students");
     await connectToDatabase();
     const academicYears = await AcademicYear.find().sort({ startDate: -1 }).lean();
     return NextResponse.json({ academicYears });
