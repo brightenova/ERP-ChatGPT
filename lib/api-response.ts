@@ -4,6 +4,9 @@ export function apiError(error: unknown) {
   if (error instanceof Error && error.message === "UNAUTHENTICATED") {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
+  if (error instanceof Error && error.message === "PASSWORD_CHANGE_REQUIRED") {
+    return NextResponse.json({ error: "You must change your password before using the school ERP." }, { status: 403 });
+  }
   if (error instanceof Error && error.message === "FORBIDDEN") {
     return NextResponse.json({ error: "You do not have permission to perform this action." }, { status: 403 });
   }
