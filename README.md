@@ -34,3 +34,23 @@ Single school only. No SaaS tenancy, payment gateway, attendance, timetable, par
 
 ## Current status
 This is the backend foundation only. Production data APIs, password reset, rate limiting and lockout policy, audit event store, file storage, and persistent module integration are not implemented yet. Run lint, typecheck and production build after installing dependencies and configuring environment variables before deployment.
+
+
+## Phase 2 — School setup APIs
+
+Initial MongoDB-backed setup endpoints are now available:
+
+| Endpoint | Methods | Permission |
+|---|---|---|
+| `/api/school-profile` | GET, PUT | Settings |
+| `/api/academic-years` | GET, POST | Settings |
+| `/api/academic-years/:id` | PATCH | Settings |
+| `/api/classes` | GET | Students |
+| `/api/classes` | POST | Settings |
+| `/api/classes/:id` | PATCH, DELETE (archive) | Settings |
+
+These endpoints validate incoming data, check the signed-in user's module permissions on the server, and write audit events for successful changes. Class deletion is a soft archive to avoid immediately destroying class history. Academic-year activation deactivates the other years.
+
+The school profile is stored as a single school record. Class sections are currently embedded in each class document; this keeps the initial setup API simple. A dedicated enrollment/section allocation model can be introduced with student admissions when required.
+
+All module screens still need to be connected to these APIs. No live MongoDB connection or application build has been run from this repository session.
