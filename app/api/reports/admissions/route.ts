@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     if (parsed.academicYearId) match.academicYearId = parsed.academicYearId;
     const [byStatus, byClass, total, converted] = await Promise.all([
       AdmissionApplication.aggregate([{ $match: match }, { $group: { _id: "$status", count: { $sum: 1 } } }, { $sort: { _id: 1 } }]),
-      AdmissionApplication.aggregate([{ $match: match }, { $group: { _id: "$appliedClassId", className: { $first: "$appliedClassId" }, count: { $sum: 1 } } }, { $sort: { count: -1 } }]),
+      AdmissionApplication.aggregate([{ $match: match }, { $group: { _id: "$appliedClassId", count: { $sum: 1 } } }, { $sort: { count: -1 } }]),
       AdmissionApplication.countDocuments(match),
       AdmissionApplication.countDocuments({ ...match, studentId: { $ne: null } }),
     ]);
