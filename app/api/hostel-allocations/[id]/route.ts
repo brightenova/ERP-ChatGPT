@@ -1,0 +1,4 @@
+import {NextRequest,NextResponse} from "next/server";import {Types} from "mongoose";
+import {connectToDatabase} from "@/lib/db";import {requirePermission} from "@/lib/permissions";import {apiError} from "@/lib/api-response";import {writeAuditLog} from "@/lib/audit";import HostelAllocation from "@/models/HostelAllocation";
+export const runtime="nodejs";
+export async function GET(_:NextRequest,{params}:{params:Promise<{id:string}>}){try{await requirePermission("hostel");const {id}=await params;if(!Types.ObjectId.isValid(id))return NextResponse.json({error:"Invalid allocation ID."},{status:400});await connectToDatabase();const allocation=await HostelAllocation.findById(id).lean();if(!allocation)return NextResponse.json({error:"Allocation not found."},{status:404});await writeAuditLog({action:"hostel_allocation_viewed",module:"hostel",recordId:id});return NextResponse.json({allocation});}catch(e){return apiError(e);}}
