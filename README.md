@@ -54,3 +54,20 @@ These endpoints validate incoming data, check the signed-in user's module permis
 The school profile is stored as a single school record. Class sections are currently embedded in each class document; this keeps the initial setup API simple. A dedicated enrollment/section allocation model can be introduced with student admissions when required.
 
 All module screens still need to be connected to these APIs. No live MongoDB connection or application build has been run from this repository session.
+
+## Phase 2B — Student and admissions APIs
+
+Student and admission records are now backed by MongoDB:
+
+| Endpoint | Methods | Permission |
+|---|---|---|
+| `/api/students` | GET, POST | Students |
+| `/api/students/:id` | GET, PATCH | Students |
+| `/api/admissions` | GET, POST | Admissions |
+| `/api/admissions/:id` | GET, PATCH | Admissions |
+| `/api/admissions/:id/convert` | POST | Admissions + Students |
+
+Student and application lists support pagination and search; student lists also support class, academic-year and status filters. Admission and student numbers are allocated using atomic MongoDB counters. Class sections and academic years are checked against the setup records before creating an application or student. Applications support pending, under-review, approved, rejected and waitlisted states; terminal approved/rejected states cannot be reopened through the current transition API. An approved application can be converted to a student, and the conversion endpoint returns the existing student on repeat calls rather than intentionally creating a second record. Conversion uses a MongoDB transaction, so the configured Atlas deployment must support transactions (replica set or sharded cluster).
+
+Student/admission endpoints require authenticated module permissions and write audit events for create, update and conversion actions. These APIs are not public admission forms. Before production, add operational rate limiting, validate behavior against a live Atlas database, and run lint/typecheck/build; those checks have not been executed in this repository session.
+
