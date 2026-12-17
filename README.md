@@ -88,3 +88,20 @@ Fee structures contain itemized charges linked to a class and academic year. Inv
 
 All fee endpoints require the signed-in user's Fees permission and successful writes are audited. The transaction endpoints require a MongoDB Atlas replica set or sharded cluster. No payment gateway or online checkout is included. Before production, test against a live database and run lint, typecheck and production build; these checks have not been executed in this repository session.
 
+## Phase 2D — Examination and results APIs
+
+Examination setup, marks entry, publication, rankings and report-card data are now backed by MongoDB:
+
+| Endpoint | Methods | Permission |
+|---|---|---|
+| `/api/examinations` | GET, POST | Examinations |
+| `/api/examinations/:id` | GET, PATCH | Examinations |
+| `/api/examinations/:id/results` | GET, POST | Examinations |
+| `/api/examinations/:id/publish` | POST | Examinations |
+| `/api/examinations/:id/rankings` | GET | Examinations |
+| `/api/examinations/:id/report-cards/:studentId` | GET | Examinations |
+
+Examinations are configured per class and academic year with subjects, maximum/pass marks, dates and a configurable percentage-to-grade scale. Marks submission validates that each student belongs to the examination's class/year and has exactly one mark per subject; marks cannot exceed the subject maximum. Totals, percentage, grade and pass/fail status are calculated server-side. Results remain editable while the exam is in draft status. Publication is blocked until every active student in the class has a result; published results are locked. Class rankings use competition ranking (ties share the same rank), optionally filtered by section. Report-card data includes student identity, subject-wise marks, totals, grade, pass/fail and class-section rank, ready for a printable UI.
+
+All examination routes require the Examinations permission. Marks saves and publication are audited. The current report-card endpoint returns structured JSON; a PDF/print rendering layer is a later UI/export step. Run lint, typecheck, production build and database integration tests before deployment; these checks have not been executed in this repository session.
+
