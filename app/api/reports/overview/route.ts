@@ -34,14 +34,14 @@ export async function GET(request: NextRequest) {
       applicationFilter.createdAt = parsed.dateFilter;
       paymentFilter.paidAt = parsed.dateFilter;
     }
-    const [students, applications, invoices, payments, publishedExams, resultStats, staff] = await Promise.all([
+    const publishedExams = await Examination.find(examFilter).select("_id").lean();
+    const [students, applications, invoices, payments, resultStats, staff] = await Promise.all([
       Student.countDocuments(studentFilter),
       AdmissionApplication.countDocuments(applicationFilter),
       FeeInvoice.aggregate([{ $match: invoiceFilter }, { $group: { _id: null, invoiced: { $sum: "$totalAmount" }, outstanding: { $sum: "$dueAmount" }, overdueCount: { $sum: { $cond: [{ $eq: ["$status", "overdue"] }, 1, 0] } } } }]),
       FeePayment.aggregate([{ $match: paymentFilter }, { $group: { _id: null, collected: { $sum: "$amount" }, count: { $sum: 1 } } }]),
-      Examination.countDocuments(examFilter),
       ExamResult.aggregate([
-        ...(parsed.academicYearId ? [{ $match: { academicYearId: parsed.academicYearId } }] : []),
+        { $match: { examinationId: { $in: publishedExams.map(exam => exam._id) } } },
         { $group: { _id: null, results: { $sum: 1 }, passed: { $sum: { $cond: [{ $eq: ["$result", "pass"] }, 1, 0] } }, averagePercentage: { $avg: "$percentage" } } },
       ]),
       Staff.countDocuments({ status: { $in: ["active", "on_leave"] } }),
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
       metrics: {
         activeStudents: students, admissionApplications: applications, feeInvoiced: fee.invoiced,
         feeCollected: collection.collected, feeOutstanding: fee.outstanding, overdueInvoices: fee.overdueCount,
-        paymentCount: collection.count, publishedExaminations: publishedExams, examResults: exams.results,
+        paymentCount: collection.count, publishedExaminations: publishedExams.length, examResults: exams.results,
         examPassRate: exams.results ? Number(((exams.passed / exams.results) * 100).toFixed(2)) : 0,
         averageExamPercentage: Number((exams.averagePercentage ?? 0).toFixed(2)), activeOrOnLeaveStaff: staff,
       },
