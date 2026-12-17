@@ -41,6 +41,7 @@ export async function GET(request: NextRequest) {
       Certificate.find(filter).sort({ createdAt: -1 }).skip((page - 1) * pageSize).limit(pageSize).lean(),
       Certificate.countDocuments(filter),
     ]);
+    await writeAuditLog({ action: "certificate_register_viewed", module: "certificates", metadata: { count: certificates.length, page } });
     return NextResponse.json({ certificates, pagination: { page, pageSize, total, pages: Math.ceil(total / pageSize) } });
   } catch (error) { return apiError(error); }
 }
