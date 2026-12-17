@@ -106,3 +106,16 @@ No email, SMS, WhatsApp or parent/student portal delivery is included. Notices a
 
 ## Validation and deployment
 All module APIs enforce server-side permissions and validate request data. Configure MongoDB Atlas for transaction support. No live database integration, lint, typecheck or production build has been executed in this repository session; run these checks before deployment.
+
+
+### Phase 2G — Reports and analytics
+| Endpoint | Method | Permission |
+|---|---|---|
+| /api/reports/overview | GET | Reports |
+| /api/reports/students | GET | Reports |
+| /api/reports/admissions | GET | Reports |
+| /api/reports/fees | GET | Reports |
+| /api/reports/examinations | GET | Reports |
+| /api/reports/staff | GET | Reports |
+
+Reports return aggregate-only, export-ready JSON (not student/staff personal records). Optional `from` and `to` filters use inclusive calendar dates; `academicYearId` filters year-aware student, fee, admission and examination data where applicable. Fee collection trends are based on actual payment dates and payment methods. Examination analytics include published examinations only. Report reads are recorded in the audit log. CSV/PDF generation and wiring the Reports UI to live endpoints remain follow-up work.
