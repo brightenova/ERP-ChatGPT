@@ -15,22 +15,24 @@ async function getCurrentUser() {
   const session = await auth();
   if (!session?.user?.id) throw new Error("UNAUTHENTICATED");
   await connectToDatabase();
-  const current = await User.findById(session.user.id).select("name email role permissions isActive").lean();
+  const current = await User.findById(session.user.id).select("name email role permissions isActive mustChangePassword").lean();
   if (!current || !current.isActive) throw new Error("UNAUTHENTICATED");
   const permissions = current.permissions instanceof Map
     ? Object.fromEntries(current.permissions) as PermissionSet
     : (current.permissions ?? {}) as PermissionSet;
-  return { ...session.user, id: session.user.id, name: current.name, email: current.email, role: current.role as Role, permissions };
+  return { ...session.user, id: session.user.id, name: current.name, email: current.email, role: current.role as Role, permissions, mustChangePassword: current.mustChangePassword };
 }
 
 export async function requirePermission(module: ModuleKey) {
   const user = await getCurrentUser();
+  if (user.mustChangePassword) throw new Error("PASSWORD_CHANGE_REQUIRED");
   if (!hasPermission(user.role, user.permissions, module)) throw new Error("FORBIDDEN");
   return user;
 }
 
 export async function requireRole(allowedRoles: Role[]) {
   const user = await getCurrentUser();
+  if (user.mustChangePassword) throw new Error("PASSWORD_CHANGE_REQUIRED");
   if (!allowedRoles.includes(user.role)) throw new Error("FORBIDDEN");
   return user;
 }
