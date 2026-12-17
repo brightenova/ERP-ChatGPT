@@ -135,3 +135,19 @@ Reports return aggregate-only, export-ready JSON (not student/staff personal rec
 | /api/student-documents/:id | PATCH | Certificates |
 
 Certificate drafts snapshot the selected template and student identity/class details at creation. Issuing assigns a unique CRT certificate number; issued certificates are immutable and may only be revoked with a reason. Verification is an authenticated internal lookup. Student document records track requested/received/verified/rejected states and never accept client-supplied storage paths. Binary uploads, signed downloads and document previews are intentionally deferred until private Cloudflare R2 storage is implemented; do not store public file URLs.
+
+
+### Phase 2I — Hostel management
+| Endpoint | Methods | Permission |
+|---|---|---|
+| /api/hostels | GET, POST | Hostel |
+| /api/hostels/:id | GET, PATCH | Hostel |
+| /api/hostel-rooms | GET, POST | Hostel |
+| /api/hostel-rooms/:id | PATCH | Hostel |
+| /api/hostel-allocations | GET, POST | Hostel |
+| /api/hostel-allocations/:id | GET | Hostel |
+| /api/hostel-allocations/:id/transfer | POST | Hostel |
+| /api/hostel-allocations/:id/checkout | POST | Hostel |
+| /api/hostel/reports/occupancy | GET | Hostel |
+
+Hostels support boys, girls and mixed categories; rooms track capacity, facilities and active status. Allocations snapshot student, hostel, room and academic-year details. Active-only unique indexes prevent a student from holding multiple beds and prevent two students from occupying the same bed. Gender-specific hostels validate the student's recorded gender. Transfers atomically close the previous allocation and create the replacement allocation; MongoDB transaction support (Atlas replica set or sharded cluster) is required. Check-outs preserve allocation history. Room capacity cannot be reduced below occupancy, and rooms/hostels with active residents cannot be deactivated. Occupancy reports return hostel and room-level capacity, occupied and vacant counts. Every endpoint requires the Hostel permission and records sensitive reads and changes in the audit log.
