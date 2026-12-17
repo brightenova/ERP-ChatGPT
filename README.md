@@ -119,3 +119,19 @@ All module APIs enforce server-side permissions and validate request data. Confi
 | /api/reports/staff | GET | Reports |
 
 Reports return aggregate-only, export-ready JSON (not student/staff personal records). Optional `from` and `to` filters use inclusive calendar dates; `academicYearId` filters year-aware student, fee, admission and examination data where applicable. Fee collection trends are based on actual payment dates and payment methods. Examination analytics include published examinations only. Report reads are recorded in the audit log. CSV/PDF generation and wiring the Reports UI to live endpoints remain follow-up work.
+
+
+### Phase 2H — Certificates and student document register
+| Endpoint | Methods | Permission |
+|---|---|---|
+| /api/certificate-templates | GET, POST | Certificates |
+| /api/certificate-templates/:id | PATCH | Certificates |
+| /api/certificates | GET, POST | Certificates |
+| /api/certificates/:id | GET, PATCH (draft only) | Certificates |
+| /api/certificates/:id/issue | POST | Certificates |
+| /api/certificates/:id/revoke | POST | Certificates |
+| /api/certificates/verify?number=... | GET | Certificates |
+| /api/student-documents | GET, POST | Certificates |
+| /api/student-documents/:id | PATCH | Certificates |
+
+Certificate drafts snapshot the selected template and student identity/class details at creation. Issuing assigns a unique CRT certificate number; issued certificates are immutable and may only be revoked with a reason. Verification is an authenticated internal lookup. Student document records track requested/received/verified/rejected states and never accept client-supplied storage paths. Binary uploads, signed downloads and document previews are intentionally deferred until private Cloudflare R2 storage is implemented; do not store public file URLs.
