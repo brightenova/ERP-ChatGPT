@@ -1,7 +1,7 @@
 import "server-only";
 import Counter from "@/models/Counter";
 
-export async function nextNumber(prefix: "STU" | "ADM", year = new Date().getFullYear()) {
+export async function nextNumber(prefix: "STU" | "ADM" | "INV" | "RCT", year = new Date().getFullYear()) {
   const key = `${prefix}:${year}`;
   const counter = await Counter.findOneAndUpdate(
     { key },
