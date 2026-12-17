@@ -50,10 +50,11 @@ export async function PATCH(request: NextRequest, context: Context) {
     const parsed = updateSchema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ error: "Invalid staff update.", details: parsed.error.flatten() }, { status: 400 });
     await connectToDatabase();
-    const update = { ...parsed.data } as Record<string, unknown>;
-    if (typeof update.email === "string" && update.email === "") update.email = null;
     const current = await Staff.findById(id).lean();
     if (!current) return NextResponse.json({ error: "Staff record not found." }, { status: 404 });
+    const update = { ...parsed.data } as Record<string, unknown>;
+    const unset: Record<string, 1> = {};
+    if (update.email === "") { delete update.email; unset.email = 1; }
     const departmentId = (update.departmentId as string | undefined) || current.departmentId.toString();
     const designation = (update.designation as string | undefined) || current.designation;
     if (update.departmentId || update.designation) {
@@ -63,9 +64,10 @@ export async function PATCH(request: NextRequest, context: Context) {
       update.departmentId = department._id;
       update.departmentName = department.name;
     }
-    const staff = await Staff.findByIdAndUpdate(id, { $set: update }, { new: true, runValidators: true }).lean();
-    if (!staff) return NextResponse.json({ error: "Staff record not found." }, { status: 404 });
+    const updateOperation: Record<string, unknown> = { $set: update };
+    if (Object.keys(unset).length) updateOperation.$unset = unset;
+    const member = await Staff.findByIdAndUpdate(id, updateOperation, { new: true, runValidators: true }).lean();
     await writeAuditLog({ action: "staff_updated", module: "staff", recordId: id, metadata: { fields: Object.keys(parsed.data).join(",") } });
-    return NextResponse.json({ staff });
+    return NextResponse.json({ staff: member });
   } catch (error) { return apiError(error); }
 }
