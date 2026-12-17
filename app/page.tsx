@@ -8,7 +8,8 @@ const nav = [
  {label:"SCHOOL",items:[["Staff",BriefcaseBusiness],["Notices",Megaphone],["Reports",ChartNoAxesCombined],["Certificates",FileBadge],["Hostel",Building2]]},
  {label:"ADMINISTRATION",items:[["Users & permissions",ShieldCheck],["Settings",Settings]]}
 ];
-const students=[["STU-2401","Aarav Sharma","Class 10 · A","Active","₹24,000"],["STU-2402","Ananya Verma","Class 9 · B","Active","₹18,500"],["STU-2403","Ishaan Gupta","Class 8 · A","Pending","₹12,000"],["STU-2404","Diya Singh","Class 10 · C","Active","₹0"],["STU-2405","Kabir Kumar","Class 7 · B","Review","₹8,500"]];
+type DashboardStudent={_id:string;admissionNumber:string;name:string;className:string;section:string;status:string};
+type OverviewMetrics={activeStudents:number;activeOrOnLeaveStaff:number;feeCollected:number;admissionApplications:number};
 export default function Home(){
  const [active,setActive]=useState("Dashboard"); const [query,setQuery]=useState("");
  const [metrics,setMetrics]=useState<OverviewMetrics|null>(null); const [recentStudents,setRecentStudents]=useState<DashboardStudent[]>([]);
