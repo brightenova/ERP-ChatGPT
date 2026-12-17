@@ -50,9 +50,10 @@ export async function PATCH(request: NextRequest, context: Context) {
     }
     const update = { ...parsed.data } as Record<string, unknown>;
     const audience = (update.audience as string | undefined) || current.audience;
-    const classId = Object.prototype.hasOwnProperty.call(update, "classId") ? update.classId as string | null : current.classId?.toString() || null;
-    if (audience === "class" && !classId) return NextResponse.json({ error: "Select a class for class-specific notices." }, { status: 400 });
-    if (audience !== "class" && classId) return NextResponse.json({ error: "A class can only be selected for class-specific notices." }, { status: 400 });
+    const requestedClassId = Object.prototype.hasOwnProperty.call(update, "classId") ? update.classId as string | null : current.classId?.toString() || null;
+    if (audience === "class" && !requestedClassId) return NextResponse.json({ error: "Select a class for class-specific notices." }, { status: 400 });
+    if (audience !== "class" && update.classId) return NextResponse.json({ error: "A class can only be selected for class-specific notices." }, { status: 400 });
+    const classId = audience === "class" ? requestedClassId : null;
     if (classId) {
       const found = await SchoolClass.findOne({ _id: classId, isActive: true }).lean();
       if (!found) return NextResponse.json({ error: "Active class not found." }, { status: 404 });
@@ -73,11 +74,12 @@ export async function PATCH(request: NextRequest, context: Context) {
     if (nextStatus === "published" && publishAt && publishAt > new Date()) return NextResponse.json({ error: "A future notice must remain scheduled." }, { status: 400 });
     const expiresAt = Object.prototype.hasOwnProperty.call(update, "expiresAt") ? update.expiresAt as Date | null : current.expiresAt;
     if (expiresAt && publishAt && expiresAt <= publishAt) return NextResponse.json({ error: "Expiry must be later than publication." }, { status: 400 });
+    if (nextStatus === "published" && expiresAt && expiresAt <= new Date()) return NextResponse.json({ error: "Expiry must be in the future." }, { status: 400 });
     if (nextStatus === "published" && current.status !== "published") update.publishedAt = new Date();
     if (nextStatus === "archived") update.archivedAt = new Date();
     if (nextStatus === "draft") { update.publishedAt = null; update.archivedAt = null; update.publishAt = null; }
     if (nextStatus === "scheduled") { update.publishedAt = null; update.archivedAt = null; }
-    const allowed = new Set(["draft:scheduled", "draft:published", "draft:archived", "scheduled:draft", "scheduled:published", "scheduled:archived", "published:archived", "archived:draft"]);
+    const allowed = new Set(["draft:scheduled", "draft:published", "draft:archived", "scheduled:draft", "scheduled:published", "scheduled:archived", "published:archived"]);
     if (nextStatus !== current.status && !allowed.has(`${current.status}:${nextStatus}`)) return NextResponse.json({ error: "Invalid notice status transition." }, { status: 409 });
     Object.assign(current, update);
     await current.save();
