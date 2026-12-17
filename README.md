@@ -161,3 +161,16 @@ Hostels support boys, girls and mixed categories; rooms track capacity, faciliti
 | /api/users/:id/password | POST | School Admin |\n| /api/account/password | POST | Authenticated user (including forced first-login change) |
 
 Only an active School Admin can create and administer accounts. New accounts require a unique email and an initial password of at least 12 characters; passwords are bcrypt-hashed and new/reset accounts are flagged to change their password. Account updates support role assignment, active/inactive status and explicit per-module permission overrides; omitted overrides inherit the role defaults. The system prevents an administrator from disabling or demoting their own account and prevents removal of the final active School Admin. Accounts are deactivated rather than deleted. User list/detail access and all administrative changes are audited. Authorization helpers reload the active user and current role/permissions from MongoDB on every guarded API request, so role changes, permission changes and deactivation take effect without waiting for a JWT session to expire. New and administrator-reset accounts must change their password before accessing protected APIs. The authenticated password-change endpoint verifies the current password, applies bcrypt hashing and clears that requirement. The Users UI is not yet wired to these endpoints.
+
+
+### Phase 2K — Settings and administration
+| Endpoint | Methods | Access |
+|---|---|---|
+| /api/school-profile | GET, PUT | Settings permission |
+| /api/academic-years | GET, POST | Settings permission |
+| /api/academic-years/:id | PATCH | Settings permission |
+| /api/classes | GET, POST | Students (GET), Settings (POST) |
+| /api/classes/:id | PATCH, DELETE (archive) | Settings permission |
+| /api/system-settings | GET, PUT | Active School Admin |
+
+School profile and academic-year/class setup endpoints from the foundation phase remain the source of school identity and academic structure. The system-settings singleton stores grading bands, fee defaults (currency, late fee, grace period, receipt prefix and financial-year convention), certificate defaults, regional preferences (timezone, date format and language), administrative notifications preference and a maintenance-mode flag/message. Grade ranges are validated to prevent overlaps and invalid bounds. Settings reads and changes are audited. Maintenance mode is currently a persisted administrative flag; request blocking/maintenance page enforcement is a separate deployment/security integration and is not yet enabled.
