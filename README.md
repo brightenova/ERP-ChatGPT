@@ -151,3 +151,13 @@ Certificate drafts snapshot the selected template and student identity/class det
 | /api/hostel/reports/occupancy | GET | Hostel |
 
 Hostels support boys, girls and mixed categories; rooms track capacity, facilities and active status. Allocations snapshot student, hostel, room and academic-year details. Active-only unique indexes prevent a student from holding multiple beds and prevent two students from occupying the same bed. Gender-specific hostels validate the student's recorded gender. Transfers atomically close the previous allocation and create the replacement allocation; MongoDB transaction support (Atlas replica set or sharded cluster) is required. Check-outs preserve allocation history. Room capacity cannot be reduced below occupancy, and rooms/hostels with active residents cannot be deactivated. Occupancy reports return hostel and room-level capacity, occupied and vacant counts. Every endpoint requires the Hostel permission and records sensitive reads and changes in the audit log.
+
+
+### Phase 2J — Users and permissions
+| Endpoint | Methods | Access |
+|---|---|---|
+| /api/users | GET, POST | School Admin |
+| /api/users/:id | GET, PATCH | School Admin |
+| /api/users/:id/password | POST | School Admin |
+
+Only an active School Admin can create and administer accounts. New accounts require a unique email and an initial password of at least 12 characters; passwords are bcrypt-hashed and new/reset accounts are flagged to change their password. Account updates support role assignment, active/inactive status and explicit per-module permission overrides; omitted overrides inherit the role defaults. The system prevents an administrator from disabling or demoting their own account and prevents removal of the final active School Admin. Accounts are deactivated rather than deleted. User list/detail access and all administrative changes are audited. Authorization helpers now reload the active user and current role/permissions from MongoDB on every guarded API request, so role changes, permission changes and deactivation take effect without waiting for a JWT session to expire. The UI's department field and self-service password-change screen are not wired to these endpoints yet; user account APIs are backend-ready.
