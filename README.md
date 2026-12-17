@@ -27,81 +27,69 @@ The admin UI contains Dashboard, Students, Admissions, Examinations & Results, F
 Never commit .env.local or share database credentials. Use a least-privilege MongoDB database user, HTTPS in production, hosting-provider environment variables and regular backups.
 
 ## Authentication and authorization
-Auth.js handlers are available at /api/auth/*. The configured sign-in page is /login; the login screen and sign-out UI are the next authentication milestone. Every protected API handler must call requirePermission("module") or requireRole([...]) before accessing protected data. Hiding navigation items is not access control.
+Auth.js handlers are available at /api/auth/*. The configured sign-in page is /login. Every protected API handler must call requirePermission("module") or requireRole([...]) before accessing protected data. Hiding navigation items is not access control.
 
 ## Product boundaries
 Single school only. No SaaS tenancy, payment gateway, attendance, timetable, parent/student portal, transport, SMS/WhatsApp, payroll or AI. Payments are entered manually. Sensitive records require audit trails and authorization on every read, write, export and download.
 
-## Current status
-This is the backend foundation only. Production data APIs, password reset, rate limiting and lockout policy, audit event store, file storage, and persistent module integration are not implemented yet. Run lint, typecheck and production build after installing dependencies and configuring environment variables before deployment.
+## API status
 
-
-## Phase 2 — School setup APIs
-
-Initial MongoDB-backed setup endpoints are now available:
-
+### Phase 2 — School setup
 | Endpoint | Methods | Permission |
 |---|---|---|
-| `/api/school-profile` | GET, PUT | Settings |
-| `/api/academic-years` | GET, POST | Settings |
-| `/api/academic-years/:id` | PATCH | Settings |
-| `/api/classes` | GET | Students |
-| `/api/classes` | POST | Settings |
-| `/api/classes/:id` | PATCH, DELETE (archive) | Settings |
+| /api/school-profile | GET, PUT | Settings |
+| /api/academic-years | GET, POST | Settings |
+| /api/academic-years/:id | PATCH | Settings |
+| /api/classes | GET | Students |
+| /api/classes | POST | Settings |
+| /api/classes/:id | PATCH, DELETE (archive) | Settings |
 
-These endpoints validate incoming data, check the signed-in user's module permissions on the server, and write audit events for successful changes. Class deletion is a soft archive to avoid immediately destroying class history. Academic-year activation deactivates the other years.
-
-The school profile is stored as a single school record. Class sections are currently embedded in each class document; this keeps the initial setup API simple. A dedicated enrollment/section allocation model can be introduced with student admissions when required.
-
-All module screens still need to be connected to these APIs. No live MongoDB connection or application build has been run from this repository session.
-
-## Phase 2B — Student and admissions APIs
-
-Student and admission records are now backed by MongoDB:
-
+### Phase 2B — Students and admissions
 | Endpoint | Methods | Permission |
 |---|---|---|
-| `/api/students` | GET, POST | Students |
-| `/api/students/:id` | GET, PATCH | Students |
-| `/api/admissions` | GET, POST | Admissions |
-| `/api/admissions/:id` | GET, PATCH | Admissions |
-| `/api/admissions/:id/convert` | POST | Admissions + Students |
+| /api/students | GET, POST | Students |
+| /api/students/:id | GET, PATCH | Students |
+| /api/admissions | GET, POST | Admissions |
+| /api/admissions/:id | GET, PATCH | Admissions |
+| /api/admissions/:id/convert | POST | Admissions + Students |
 
-Student and application lists support pagination and search; student lists also support class, academic-year and status filters. Admission and student numbers are allocated using atomic MongoDB counters. Class sections and academic years are checked against the setup records before creating an application or student. Applications support pending, under-review, approved, rejected and waitlisted states; terminal approved/rejected states cannot be reopened through the current transition API. An approved application can be converted to a student, and the conversion endpoint returns the existing student on repeat calls rather than intentionally creating a second record. Conversion uses a MongoDB transaction, so the configured Atlas deployment must support transactions (replica set or sharded cluster).
+Lists support pagination and search. Admissions can be converted into students using an idempotent MongoDB transaction. Transaction support requires an Atlas replica set or sharded cluster.
 
-Student/admission endpoints require authenticated module permissions and write audit events for create, update and conversion actions. These APIs are not public admission forms. Before production, add operational rate limiting, validate behavior against a live Atlas database, and run lint/typecheck/build; those checks have not been executed in this repository session.
-
-## Phase 2C — Fees and manual payments APIs
-
-The fee module now includes MongoDB-backed fee structures, student invoices and payment receipts:
-
+### Phase 2C — Fees and manual payments
 | Endpoint | Methods | Permission |
 |---|---|---|
-| `/api/fee-structures` | GET, POST | Fees |
-| `/api/fee-structures/:id` | PATCH | Fees |
-| `/api/fee-invoices` | GET, POST | Fees |
-| `/api/fee-invoices/:id` | GET | Fees |
-| `/api/fee-invoices/:id/payments` | POST | Fees |
-| `/api/fee-payments` | GET | Fees |
+| /api/fee-structures | GET, POST | Fees |
+| /api/fee-structures/:id | PATCH | Fees |
+| /api/fee-invoices | GET, POST | Fees |
+| /api/fee-invoices/:id | GET | Fees |
+| /api/fee-invoices/:id/payments | POST | Fees |
+| /api/fee-payments | GET | Fees |
 
-Fee structures contain itemized charges linked to a class and academic year. Invoices snapshot the fee items and student/class details at issuance. The API checks that the selected fee structure matches the student's class and academic year, and prevents duplicate invoices for the same student and fee structure. Payments support cash, cheque, UPI and bank transfer; non-cash methods require a transaction or cheque reference. Partial payments update the invoice balance, and receipt numbers are generated from atomic counters. Invoice balance updates and payment creation use a MongoDB transaction to keep both records consistent.
+Fee invoices snapshot charges and student details. Payments support cash, cheque, UPI and bank transfer. Invoice balance updates and payment creation use a MongoDB transaction. No payment gateway is included.
 
-All fee endpoints require the signed-in user's Fees permission and successful writes are audited. The transaction endpoints require a MongoDB Atlas replica set or sharded cluster. No payment gateway or online checkout is included. Before production, test against a live database and run lint, typecheck and production build; these checks have not been executed in this repository session.
-
-## Phase 2D — Examination and results APIs
-
-Examination setup, marks entry, publication, rankings and report-card data are now backed by MongoDB:
-
+### Phase 2D — Examinations and results
 | Endpoint | Methods | Permission |
 |---|---|---|
-| `/api/examinations` | GET, POST | Examinations |
-| `/api/examinations/:id` | GET, PATCH | Examinations |
-| `/api/examinations/:id/results` | GET, POST | Examinations |
-| `/api/examinations/:id/publish` | POST | Examinations |
-| `/api/examinations/:id/rankings` | GET | Examinations |
-| `/api/examinations/:id/report-cards/:studentId` | GET | Examinations |
+| /api/examinations | GET, POST | Examinations |
+| /api/examinations/:id | GET, PATCH | Examinations |
+| /api/examinations/:id/results | GET, POST | Examinations |
+| /api/examinations/:id/publish | POST | Examinations |
+| /api/examinations/:id/rankings | GET | Examinations |
+| /api/examinations/:id/report-cards/:studentId | GET | Examinations |
 
-Examinations are configured per class and academic year with subjects, maximum/pass marks, dates and a configurable percentage-to-grade scale. Marks submission validates that each student belongs to the examination's class/year and has exactly one mark per subject; marks cannot exceed the subject maximum. Totals, percentage, grade and pass/fail status are calculated server-side. Results remain editable while the exam is in draft status. Publication is blocked until every active student in the class has a result; published results are locked. Class rankings use competition ranking (ties share the same rank), optionally filtered by section. Report-card data includes student identity, subject-wise marks, totals, grade, pass/fail and class-section rank, ready for a printable UI.
+Marks and grades are calculated server-side. Publication requires a result for every active student in the class. Published results are locked; ranking uses competition ranking. Report-card API currently returns structured data for a future printable UI.
 
-All examination routes require the Examinations permission. Marks saves and publication are audited. The current report-card endpoint returns structured JSON; a PDF/print rendering layer is a later UI/export step. Run lint, typecheck, production build and database integration tests before deployment; these checks have not been executed in this repository session.
+### Phase 2E — Staff management
+| Endpoint | Methods | Permission |
+|---|---|---|
+| /api/staff | GET, POST | Staff |
+| /api/staff/:id | GET, PATCH | Staff |
+| /api/staff/departments | GET, POST | Staff |
+| /api/staff/departments/:id | PATCH | Staff |
 
+Staff profiles include generated employee IDs, contact details, department/designation, employment type, joining date, qualifications, assigned subjects, emergency contact and status (active, on leave, inactive or resigned). Departments maintain their allowed designation list. Staff records are never hard-deleted through these endpoints; status changes preserve employment history. Department deactivation is blocked while staff records remain linked. Staff profile and department changes are audited. Payroll and salary data are intentionally excluded.
+
+File uploads and private document storage are not part of this phase; staff document metadata and private Cloudflare R2 uploads should be added with the dedicated storage implementation rather than accepting public file URLs.
+
+## Validation and deployment
+All module APIs enforce server-side permissions and validate request data. Configure MongoDB Atlas for transaction support. No live database integration, lint, typecheck or production build has been executed in this repository session; run these checks before deployment.
