@@ -22,6 +22,7 @@ export async function GET(_request: NextRequest, context: Context) {
     await connectToDatabase();
     const certificate = await Certificate.findById(id).lean();
     if (!certificate) return NextResponse.json({ error: "Certificate not found." }, { status: 404 });
+    await writeAuditLog({ action: "certificate_record_viewed", module: "certificates", recordId: id });
     return NextResponse.json({ certificate });
   } catch (error) { return apiError(error); }
 }
