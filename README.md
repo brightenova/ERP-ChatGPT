@@ -240,3 +240,16 @@ The Certificates workspace now uses the authenticated certificate and document A
 - All actions continue to use the Certificates permission and existing audit logging.
 
 The document register stores metadata only. Actual file uploads, private previews, signed downloads and PDF certificate generation are not yet implemented; these require the planned private Cloudflare R2 storage and document-rendering work. No local build, lint, typecheck, browser test or live database test has been run in this repository session.
+
+
+### Phase 2T — Hostel Management UI integration
+The Hostel workspace now uses the authenticated hostel APIs instead of illustrative resident and room data:
+- Loads hostels, rooms, allocation history and the occupancy report from MongoDB-backed endpoints. The resident list displays the first 100 allocation records and supports search, hostel/status filters and CSV export.
+- Creates hostels (boys, girls or mixed) and rooms with floor, room type, capacity and facilities.
+- Creates student allocations using active student and academic-year choices where the signed-in user has Students permission. The API independently validates student status, hostel gender, academic year, capacity, bed conflicts and duplicate active allocations.
+- Shows allocation details and supports transfers and check-outs. Transfer uses the server transaction endpoint; previous allocation records remain in history.
+- Supports room activation/deactivation and capacity edits, with server-side protection against deactivating occupied rooms or reducing capacity below occupancy.
+- Replaces the previous illustrative Hostel fees tab with a live occupancy report. The backend does not currently implement a hostel-fee ledger, so the UI no longer presents sample fee figures.
+- All hostel operations continue to require the Hostel permission and use the existing audit logging.
+
+The student and academic-year selectors also require Students permission; accounts without it can still view hostel records but cannot create allocations from this screen. MongoDB Atlas replica-set or sharded-cluster transaction support is required for transfers. No local build, lint, typecheck, browser test or live database test has been run in this repository session.
