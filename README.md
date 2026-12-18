@@ -253,3 +253,17 @@ The Hostel workspace now uses the authenticated hostel APIs instead of illustrat
 - All hostel operations continue to require the Hostel permission and use the existing audit logging.
 
 The student and academic-year selectors also require Students permission; accounts without it can still view hostel records but cannot create allocations from this screen. MongoDB Atlas replica-set or sharded-cluster transaction support is required for transfers. No local build, lint, typecheck, browser test or live database test has been run in this repository session.
+
+
+### Phase 2U — Users and Permissions UI integration
+The Users and Permissions workspace is now connected to the authenticated user-management APIs:
+- Loads users from MongoDB with server-side search, role/status filters and pagination.
+- Creates accounts with a required temporary password (minimum 12 characters); new users are required to change it after signing in.
+- Displays user profile details, role, active status, last login and password-change status.
+- Updates account name, email, role and active/inactive status. The API prevents self-demotion/self-deactivation and protects the final active school administrator.
+- Provides per-user module permission overrides: **Inherit role**, **Allow** or **Deny**. An unset override inherits the selected role's default permissions; the school_admin role always has full access.
+- Supports administrator-initiated password resets. The reset user must change the temporary password at next sign-in.
+- Adds a forced first-login password-change page. The Auth.js page authorization callback redirects users with `mustChangePassword` to this page; after a successful change, the user is signed out and signs in again with the new password.
+- User listing, profile changes, role/permission changes and password resets remain restricted to the active `school_admin` role and are audited by the server.
+
+The UI exports the currently loaded page of users. It does not send invitation emails. Passwords are never returned by the API; all password writes continue to use bcrypt hashing. No local build, lint, typecheck, browser test or live database test has been run in this repository session.
