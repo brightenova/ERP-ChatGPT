@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import "../../login/login.css";
 import { signOut } from "next-auth/react";
 import { KeyRound, LoaderCircle, ShieldCheck } from "lucide-react";
 
