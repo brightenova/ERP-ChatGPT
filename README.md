@@ -3,7 +3,7 @@
 Single-school management workspace built with Next.js App Router, TypeScript, React and MongoDB.
 
 ## Frontend
-The admin UI contains Dashboard, Students, Admissions, Examinations & Results, Fees & Manual Payments, Staff, Notices, Reports, Certificates, Hostel, Users & Permissions, and Settings. Students, Admissions, Examinations & Results, Fees & Manual Payments, Staff, and Notices are connected to backend APIs; remaining module screens are being integrated incrementally.
+The admin UI contains Dashboard, Students, Admissions, Examinations & Results, Fees & Manual Payments, Staff, Notices, Reports, Certificates, Hostel, Users & Permissions, and Settings. Students, Admissions, Examinations & Results, Fees & Manual Payments, Staff, Notices, and Reports & Analytics are connected to backend APIs; remaining module screens are being integrated incrementally.
 
 ## Backend foundation
 - MongoDB through Mongoose with a reusable connection cache.
@@ -213,3 +213,17 @@ The Notices workspace now uses the authenticated notice APIs:
 - Server-side Notices permission checks and audit logging remain enforced by the existing API. Scheduled publication still depends on the trusted server-side cron endpoint and its configured secret.
 
 Notices are internal ERP announcements only. Email, SMS, WhatsApp and parent/student portal delivery are not included. The page currently loads up to 100 notices; server-side search/filter pagination can be expanded for larger datasets. No local build, lint, typecheck, browser test or live database test has been run in this repository session.
+
+
+### Phase 2R — Reports and Analytics UI integration
+The Reports workspace is connected to the aggregate report APIs:
+- Live overview metrics for active students, admission applications, fee invoicing/collection/outstanding, overdue invoices, payment transactions, published examinations, exam outcomes and active/on-leave staff.
+- Student breakdowns by class/section and status.
+- Admission pipeline breakdowns by status and applied class, including conversion totals/rate.
+- Fee invoice status, outstanding balances, collection by payment method and monthly collection trends.
+- Published examination outcomes, grade distribution and class/section performance.
+- Staff breakdowns by department, employment status and employment type.
+- Calendar date range and academic-year filters; the academic-year choices are loaded from a dedicated endpoint guarded by the Reports permission.
+- CSV export of the currently selected report. Report endpoints enforce the Reports permission and log report access.
+
+The report APIs return aggregate data rather than personal student/staff records. Date and academic-year filters apply where supported by each report's underlying data. CSV export reflects the currently loaded report dataset. No PDF report generation, scheduled report delivery, local build, lint, typecheck, browser test or live database test has been run in this repository session.
