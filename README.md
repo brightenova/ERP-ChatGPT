@@ -267,3 +267,17 @@ The Users and Permissions workspace is now connected to the authenticated user-m
 - User listing, profile changes, role/permission changes and password resets remain restricted to the active `school_admin` role and are audited by the server.
 
 The UI exports the currently loaded page of users. It does not send invitation emails. Passwords are never returned by the API; all password writes continue to use bcrypt hashing. No local build, lint, typecheck, browser test or live database test has been run in this repository session.
+
+
+### Phase 2V — Settings and Administration UI integration
+The Settings workspace is now connected to the school setup and system-settings APIs:
+- Loads and saves the school profile, including school name/code, affiliation, contact details, website, address, logo URL and principal name.
+- Lists academic years, creates new academic years, edits their dates/labels and switches the active year. The API deactivates other years when a new active year is selected.
+- Loads and manages school classes and sections, including class codes, editing and soft-archiving. Archived class records are retained.
+- Loads and saves the grading scale, with client-side editing and server-side validation for valid, non-overlapping ranges.
+- Persists fee defaults: currency, late-fee amount, grace period, receipt prefix and financial-year convention.
+- Persists certificate defaults: number prefix, signatory, numbering method, logo and seal preferences.
+- Persists system preferences: timezone, date format, language, administrative notifications and maintenance-mode configuration.
+- Displays loading, validation, permission and save feedback. Settings API operations retain their server-side authorization and audit logging.
+
+System settings are restricted to the active school administrator role by the API. Maintenance mode is currently stored as configuration only; it is not yet enforced as a global access restriction. Academic-year activation is currently implemented through sequential updates rather than a database transaction. No local build, lint, typecheck, browser test or live database test has been run in this repository session.
