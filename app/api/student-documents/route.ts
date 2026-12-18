@@ -5,7 +5,6 @@ import { connectToDatabase } from "@/lib/db";
 import { requirePermission } from "@/lib/permissions";
 import { apiError } from "@/lib/api-response";
 import { writeAuditLog } from "@/lib/audit";
-import { writeAuditLog } from "@/lib/audit";
 import Student from "@/models/Student";
 import StudentDocument from "@/models/StudentDocument";
 
