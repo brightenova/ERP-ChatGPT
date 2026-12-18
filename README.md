@@ -174,3 +174,17 @@ Only an active School Admin can create and administer accounts. New accounts req
 | /api/system-settings | GET, PUT | Active School Admin |
 
 School profile and academic-year/class setup endpoints from the foundation phase remain the source of school identity and academic structure. The system-settings singleton stores grading bands, fee defaults (currency, late fee, grace period, receipt prefix and financial-year convention), certificate defaults, regional preferences (timezone, date format and language), administrative notifications preference and a maintenance-mode flag/message. Grade ranges are validated to prevent overlaps and invalid bounds. Settings reads and changes are audited. Maintenance mode is currently a persisted administrative flag; request blocking/maintenance page enforcement is a separate deployment/security integration and is not yet enabled.
+
+
+### Phase 2O — Fees and manual payment UI integration
+The Fees workspace is connected to the authenticated fee APIs:
+- Loads fee structures, active students, invoices and payment history from MongoDB-backed endpoints.
+- Creates fee structures with class/year scope, frequency and itemized amounts.
+- Generates student invoices; the UI narrows fee-plan choices to the selected student's class and academic year, and the API independently validates the match.
+- Displays invoice totals, paid amounts, balances and due dates; opens invoice details and payment history.
+- Records partial or full manual payments through cash, cheque, UPI or bank transfer. The API requires a transaction/cheque reference for non-cash methods, prevents overpayment and updates invoice/payment records in a MongoDB transaction.
+- Displays generated receipt numbers and provides browser printing for receipt details.
+- Exports the currently loaded invoice/payment records to CSV. The page loads up to 100 records per list; larger datasets need server-side pagination controls.
+- All fee operations remain protected by the Fees permission and audited by the existing API layer.
+
+MongoDB transaction support is required for payment recording. The receipt print view currently prints the receipt details from the browser; server-generated PDF receipts, full pagination, date-range filtering and reconciliation reports remain future enhancements. No local build, lint, typecheck, browser test or live database test has been run in this repository session.
