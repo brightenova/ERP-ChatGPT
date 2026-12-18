@@ -188,3 +188,15 @@ The Fees workspace is connected to the authenticated fee APIs:
 - All fee operations remain protected by the Fees permission and audited by the existing API layer.
 
 MongoDB transaction support is required for payment recording. The receipt print view currently prints the receipt details from the browser; server-generated PDF receipts, full pagination, date-range filtering and reconciliation reports remain future enhancements. No local build, lint, typecheck, browser test or live database test has been run in this repository session.
+
+
+### Phase 2P — Staff Management UI integration
+The Staff workspace now uses the staff and department APIs instead of local demo records:
+- Loads employee profiles and departments from the database, showing the first 100 employee records and client-side search/department/status filters.
+- Creates employee records with generated employee IDs, department/designation validation, contact details, employment type, joining date, qualifications, assigned subjects and emergency contact details.
+- Opens full employee profiles and supports editing profile fields and employment status (active, on leave, inactive or resigned).
+- Creates and edits departments and their designation lists; supports activation/deactivation subject to server-side safeguards for linked employees and assigned designations.
+- Server-side staff APIs continue to enforce the Staff permission and audit employee/department reads and changes.
+- No salary, payroll or staff appraisal features are included.
+
+The directory currently loads up to 100 records and filters them in the browser; server-side search/pagination controls can be expanded for larger staff directories. No local build, lint, typecheck, browser test or live database test has been run in this repository session.
