@@ -3,7 +3,7 @@
 Single-school management workspace built with Next.js App Router, TypeScript, React and MongoDB.
 
 ## Frontend
-The admin UI contains Dashboard, Students, Admissions, Examinations & Results, Fees & Manual Payments, Staff, Notices, Reports, Certificates, Hostel, Users & Permissions, and Settings. Existing module records remain illustrative local UI state until their APIs are connected.
+The admin UI contains Dashboard, Students, Admissions, Examinations & Results, Fees & Manual Payments, Staff, Notices, Reports, Certificates, Hostel, Users & Permissions, and Settings. Students, Admissions, Examinations & Results, Fees & Manual Payments, and Staff are connected to backend APIs; remaining module screens are being integrated incrementally.
 
 ## Backend foundation
 - MongoDB through Mongoose with a reusable connection cache.
