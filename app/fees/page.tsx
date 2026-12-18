@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { Plus, Search, Download, Wallet, ReceiptIndianRupee, Users, Clock3, Eye, Printer, CheckCircle2, RefreshCw, FileText } from "lucide-react";
 import "./fees.css";
 
@@ -43,6 +44,7 @@ export default function Fees() {
   const [detailPayments, setDetailPayments] = useState<Payment[]>([]);
   const [receipt, setReceipt] = useState<Payment | null>(null);
   const [invoiceFilter, setInvoiceFilter] = useState("all");
+  const [invoiceStudentId, setInvoiceStudentId] = useState("");
 
   const refresh = useCallback(async () => {
     setLoading(true); setError("");
@@ -84,7 +86,7 @@ export default function Fees() {
       setSelectedInvoice(data.invoice); setDetailPayments(data.payments || []);
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to load invoice."); }
   }
-  async function submitStructure(event: React.FormEvent<HTMLFormElement>) {
+  async function submitStructure(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError(""); setNotice("");
     const form = new FormData(event.currentTarget);
     const items = String(form.get("items") || "").split("\n").map(line => line.trim()).filter(Boolean).map((line, index) => {
@@ -125,10 +127,6 @@ export default function Fees() {
   }
   const activeYears = years.filter(y => y.status !== "completed");
   const availableStructures = structures.filter(x => x.isActive);
-  const studentStructures = (studentId: string) => {
-    const student = students.find(s => s._id === studentId);
-    return availableStructures.filter(f => student && String(f.classId) === String(student.classId) && String(f.academicYearId) === String(student.academicYearId));
-  };
 
   return <main className="fee-shell">
     <header className="fee-top"><a href="/">← Workspace</a><span>/</span><b>Fees & Payments</b><div className="fee-topright"><span>Live fee records</span><button className="fee-btn light" onClick={() => void refresh()}><RefreshCw size={14}/> Refresh</button></div></header>
@@ -158,7 +156,7 @@ export default function Fees() {
 
     {modal === "structure" && <div className="fee-overlay" onClick={() => setModal(null)}><form className="fee-modal fee-formmodal" onSubmit={submitStructure} onClick={e => e.stopPropagation()}><button type="button" className="fee-close" onClick={() => setModal(null)}>×</button><h2>Create fee structure</h2><p>Define a fee plan for one class and academic year.</p><label>Plan name<input name="name" required maxLength={120} placeholder="e.g. Class 10 Annual Fees"/></label><label>Class<select name="classId" required defaultValue=""><option value="" disabled>Select class</option>{classes.filter(c => c.isActive).map(c => <option key={c._id} value={c._id}>{c.name}</option>)}</select></label><label>Academic year<select name="academicYearId" required defaultValue=""><option value="" disabled>Select academic year</option>{activeYears.map(y => <option key={y._id} value={y._id}>{y.name}</option>)}</select></label><label>Frequency<select name="frequency" defaultValue="annual"><option value="annual">Annual</option><option value="term">Term</option><option value="monthly">Monthly</option><option value="one_time">One time</option></select></label><label>Fee items <small>(one item per line: Fee name | Amount)</small><textarea name="items" required rows={4} placeholder={"Tuition Fee | 30000\nDevelopment Fee | 5000\nLibrary Fee | 1000"}/></label><div className="fee-modalactions"><button type="button" className="fee-btn light" onClick={() => setModal(null)}>Cancel</button><button className="fee-btn primary" disabled={saving}>{saving ? "Saving…" : "Create structure"}</button></div></form></div>}
 
-    {modal === "invoice" && <div className="fee-overlay" onClick={() => setModal(null)}><form className="fee-modal fee-formmodal" onSubmit={submitInvoice} onClick={e => e.stopPropagation()}><button type="button" className="fee-close" onClick={() => setModal(null)}>×</button><h2>Generate fee invoice</h2><p>Choose an active student and a matching fee plan.</p><label>Student<select name="studentId" required defaultValue=""><option value="" disabled>Select student</option>{students.map(s => <option key={s._id} value={s._id}>{s.name} · {s.admissionNumber} · {s.className}-{s.section}</option>)}</select></label><label>Fee structure<select name="feeStructureId" required defaultValue=""><option value="" disabled>Select matching fee structure</option>{availableStructures.map(f => <option key={f._id} value={f._id}>{f.name} · {f.className} · {f.academicYearName} · {rupee(f.totalAmount)}</option>)}</select></label><label>Due date<input name="dueDate" type="date" required min={today()} defaultValue={today()}/></label><div className="fee-modalactions"><button type="button" className="fee-btn light" onClick={() => setModal(null)}>Cancel</button><button className="fee-btn primary" disabled={saving || !students.length || !availableStructures.length}>{saving ? "Generating…" : "Generate invoice"}</button></div><small className="fee-hint">The server validates that the selected fee structure matches the student's class and academic year. Duplicate invoices are rejected.</small></form></div>}
+    {modal === "invoice" && <div className="fee-overlay" onClick={() => setModal(null)}><form className="fee-modal fee-formmodal" onSubmit={submitInvoice} onClick={e => e.stopPropagation()}><button type="button" className="fee-close" onClick={() => setModal(null)}>×</button><h2>Generate fee invoice</h2><p>Choose an active student and a matching fee plan.</p><label>Student<select name="studentId" required value={invoiceStudentId} onChange={e => setInvoiceStudentId(e.target.value)}><option value="" disabled>Select student</option>{students.map(s => <option key={s._id} value={s._id}>{s.name} · {s.admissionNumber} · {s.className}-{s.section}</option>)}</select></label><label>Fee structure<select name="feeStructureId" required defaultValue=""><option value="" disabled>Select matching fee structure</option>{availableStructures.filter(f => { const student = students.find(s => s._id === invoiceStudentId); return !invoiceStudentId || (student && String(f.classId) === String(student.classId) && String(f.academicYearId) === String(student.academicYearId)); }).map(f => <option key={f._id} value={f._id}>{f.name} · {f.className} · {f.academicYearName} · {rupee(f.totalAmount)}</option>)}</select></label><label>Due date<input name="dueDate" type="date" required min={today()} defaultValue={today()}/></label><div className="fee-modalactions"><button type="button" className="fee-btn light" onClick={() => setModal(null)}>Cancel</button><button className="fee-btn primary" disabled={saving || !students.length || !availableStructures.length}>{saving ? "Generating…" : "Generate invoice"}</button></div><small className="fee-hint">The server validates that the selected fee structure matches the student's class and academic year. Duplicate invoices are rejected.</small></form></div>}
 
     {modal === "payment" && selectedInvoice && <div className="fee-overlay" onClick={() => setModal(null)}><form className="fee-modal fee-formmodal" onSubmit={submitPayment} onClick={e => e.stopPropagation()}><button type="button" className="fee-close" onClick={() => setModal(null)}>×</button><h2>Record manual payment</h2><p>{selectedInvoice.invoiceNumber} · Balance {rupee(selectedInvoice.dueAmount)}</p><label>Amount received (₹)<input name="amount" type="number" min="0.01" max={selectedInvoice.dueAmount} step="0.01" required/></label><label>Payment method<select name="paymentMethod" defaultValue="cash"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="cheque">Cheque</option></select></label><label>Transaction / cheque reference<input name="transactionReference" maxLength={100} placeholder="Required for UPI, bank transfer and cheque"/></label><label>Payment date<input name="paidAt" type="date" required defaultValue={today()}/></label><label>Remarks<textarea name="remarks" rows={2} maxLength={500}/></label><div className="fee-modalactions"><button type="button" className="fee-btn light" onClick={() => setModal(null)}>Cancel</button><button className="fee-btn primary" disabled={saving}>{saving ? "Saving…" : "Save payment"}</button></div></form></div>}
 
@@ -167,6 +165,6 @@ export default function Fees() {
     {receipt && <div className="fee-overlay" onClick={() => setReceipt(null)}><section className="fee-modal fee-receiptmodal" onClick={e => e.stopPropagation()}><button className="fee-close" onClick={() => setReceipt(null)}>×</button><div className="fee-receiptbadge"><CheckCircle2 size={25}/></div><h2>Payment receipt</h2><p>Brighton Academy · Official payment record</p><div className="fee-receiptbox"><small>RECEIPT NUMBER</small><b>{receipt.receiptNumber}</b><hr/><span>Received from</span><strong>{receipt.studentName}</strong><span>Admission number</span><strong>{receipt.admissionNumber}</strong><span>Payment method</span><strong>{receipt.paymentMethod?.replace("_", " ")}</strong>{receipt.transactionReference && <><span>Transaction reference</span><strong>{receipt.transactionReference}</strong></>}<span>Payment date</span><strong>{dateText(receipt.paidAt)}</strong><span>Amount received</span><strong className="fee-receiptamount">{rupee(receipt.amount)}</strong></div><button className="fee-btn primary fee-full" onClick={() => window.print()}><Printer size={15}/> Print receipt</button></section></div>}
   </main>;
 }
-function Stat({ icon, label, value, sub, color }: { icon: React.ReactNode; label: string; value: string; sub: string; color: string }) {
+function Stat({ icon, label, value, sub, color }: { icon: ReactNode; label: string; value: string; sub: string; color: string }) {
   return <div className="fee-stat"><span className={"fee-staticon " + color}>{icon}</span><div><small>{label}</small><b>{value}</b><em>{sub}</em></div></div>;
 }
