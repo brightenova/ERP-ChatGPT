@@ -8,8 +8,16 @@ export const authConfig = {
   session: { strategy: "jwt", maxAge: 60 * 60 * 8 },
   pages: { signIn: "/login" },
   callbacks: {
-    authorized({ auth }) {
-      return Boolean(auth?.user);
+    authorized({ auth, request }) {
+      if (!auth?.user) return false;
+      const pathname = request.nextUrl.pathname;
+      if (auth.user.mustChangePassword && pathname !== "/account/password") {
+        return Response.redirect(new URL("/account/password", request.nextUrl));
+      }
+      if (!auth.user.mustChangePassword && pathname === "/account/password") {
+        return Response.redirect(new URL("/", request.nextUrl));
+      }
+      return true;
     },
     async jwt({ token, user }) {
       if (user) {
