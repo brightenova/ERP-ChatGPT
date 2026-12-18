@@ -1,21 +1,172 @@
 "use client";
-import {useMemo,useState} from "react";
-import {Plus,Search,Download,ChevronDown,Wallet,ReceiptIndianRupee,Users,Clock3,ArrowUpRight,ArrowDownRight,Eye,Printer,CheckCircle2,X} from "lucide-react";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Plus, Search, Download, Wallet, ReceiptIndianRupee, Users, Clock3, Eye, Printer, CheckCircle2, RefreshCw, FileText } from "lucide-react";
 import "./fees.css";
-type Pay={id:string,student:string,studentId:string,className:string,amount:number,method:"Cash"|"UPI"|"Bank transfer"|"Cheque",date:string,receipt:string,status:"Completed"|"Pending"};
-const seed:Pay[]=[{id:"PAY-26091",student:"Aarav Sharma",studentId:"STU-2401",className:"10-A",amount:12500,method:"UPI",date:"15 Dec 2026",receipt:"RCT-26-091",status:"Completed"},{id:"PAY-26090",student:"Ananya Verma",studentId:"STU-2402",className:"9-B",amount:8500,method:"Cash",date:"15 Dec 2026",receipt:"RCT-26-090",status:"Completed"},{id:"PAY-26089",student:"Diya Singh",studentId:"STU-2404",className:"10-C",amount:15000,method:"Bank transfer",date:"14 Dec 2026",receipt:"RCT-26-089",status:"Completed"},{id:"PAY-26088",student:"Kabir Kumar",studentId:"STU-2405",className:"7-B",amount:4000,method:"Cheque",date:"14 Dec 2026",receipt:"RCT-26-088",status:"Pending"},{id:"PAY-26087",student:"Ishaan Gupta",studentId:"STU-2403",className:"8-A",amount:6000,method:"UPI",date:"13 Dec 2026",receipt:"RCT-26-087",status:"Completed"}];
-const rupee=(n:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(n);
-export default function Fees(){const [payments,setPayments]=useState(seed),[query,setQuery]=useState(""),[status,setStatus]=useState("All payments"),[tab,setTab]=useState("Payments"),[modal,setModal]=useState(false),[receipt,setReceipt]=useState<Pay|null>(null),[student,setStudent]=useState("Aarav Sharma"),[amount,setAmount]=useState("5000"),[method,setMethod]=useState<Pay["method"]>("UPI"),[feeType,setFeeType]=useState("Tuition fee"),[notice,setNotice]=useState("");
-const visible=useMemo(()=>payments.filter(p=>(status==="All payments"||p.status===status)&&[p.student,p.studentId,p.receipt,p.id].some(x=>x.toLowerCase().includes(query.toLowerCase()))),[payments,status,query]);
-const record=()=>{let n=Number(amount);if(!n||n<=0)return;let p:Pay={id:"PAY-"+(26100+payments.length),student,studentId:student==="Aarav Sharma"?"STU-2401":"STU-2402",className:student==="Aarav Sharma"?"10-A":"9-B",amount:n,method,date:"15 Dec 2026",receipt:"RCT-26-"+String(100+payments.length).padStart(3,"0"),status:"Completed"};setPayments([p,...payments]);setModal(false);setReceipt(p);setNotice("Payment recorded in this demo session.")};
-return <main className="fee-shell"><header className="fee-top"><a href="/">← Workspace</a><span>/</span><b>Fees & Payments</b><div className="fee-topright"><span>Academic year 2026–27 <ChevronDown size={14}/></span><button className="fee-btn light" onClick={()=>setNotice("CSV export will be available after persistent storage is connected.")}><Download size={15}/> Export</button></div></header><section className="fee-content"><div className="fee-heading"><div><div className="fee-kicker">ACCOUNTS WORKSPACE</div><h1>Fees & Payments</h1><p>Manage fee plans, record collections, issue receipts and track outstanding balances.</p></div><button className="fee-btn primary" onClick={()=>setModal(true)}><Plus size={16}/> Record payment</button></div>
-<div className="fee-stats"><Stat icon={<Wallet/>}label="Collected this month" value="₹8.42L"sub="↑ 12.5% vs last month"color="green"/><Stat icon={<ReceiptIndianRupee/>}label="Outstanding fees" value="₹16.28L"sub="Across active students"color="amber"/><Stat icon={<Users/>}label="Students with dues" value="386"sub="30.1% of enrollment"color="blue"/><Stat icon={<Clock3/>}label="Pending verification" value={String(payments.filter(p=>p.status==="Pending").length)}sub="Payments to reconcile"color="violet"/></div>
-<div className="fee-panel"><div className="fee-panelhead"><div><h2>Fee management</h2><p>Collections, structures and student account activity</p></div><div className="fee-tabs">{["Payments","Fee structures","Student ledger"].map(t=><button className={tab===t?"active":""} key={t} onClick={()=>setTab(t)}>{t}</button>)}</div></div>
-{notice&&<div className="fee-notice">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
-{tab==="Payments"&&<><div className="fee-tools"><div className="fee-search"><Search size={15}/><input placeholder="Search student, payment ID or receipt..." value={query} onChange={e=>setQuery(e.target.value)}/></div><select value={status} onChange={e=>setStatus(e.target.value)}>{["All payments","Completed","Pending"].map(x=><option key={x}>{x}</option>)}</select></div><div className="fee-tablewrap"><table className="fee-table"><thead><tr><th>STUDENT</th><th>PAYMENT / RECEIPT</th><th>DATE</th><th>METHOD</th><th>AMOUNT</th><th>STATUS</th><th></th></tr></thead><tbody>{visible.map(p=><tr key={p.id}><td><div className="fee-person"><span>{p.student.split(" ").map(x=>x[0]).join("")}</span><b>{p.student}<small>{p.studentId} · Class {p.className}</small></b></div></td><td><b className="fee-paymentid">{p.id}</b><small className="fee-receipt">{p.receipt}</small></td><td>{p.date}</td><td><span className="fee-method">{p.method}</span></td><td className="fee-amount">{rupee(p.amount)}</td><td><span className={"fee-status "+(p.status==="Completed"?"done":"pending")}>{p.status}</span></td><td><button className="fee-eye" onClick={()=>setReceipt(p)}><Eye size={15}/></button></td></tr>)}</tbody></table>{visible.length===0&&<div className="fee-empty">No payment records match your search.</div>}</div><div className="fee-foot"><span>Showing {visible.length} of {payments.length} transactions</span><button onClick={()=>setNotice("Payment history pagination will be enabled with the backend.")}>View payment history ↗</button></div></>}
-{tab==="Fee structures"&&<div className="fee-structures"><div className="fee-structhead"><div><h3>Configured fee plans</h3><p>Illustrative annual fee schedule by grade group</p></div><button className="fee-btn light" onClick={()=>setNotice("Fee structure editor is planned for the persisted configuration module.")}><Plus size={14}/> Add structure</button></div><table className="fee-table"><thead><tr><th>PLAN</th><th>GRADE RANGE</th><th>ANNUAL TUITION</th><th>INSTALLMENTS</th><th>STATUS</th></tr></thead><tbody>{[["Primary","Classes 1–5","₹36,000","4"],["Middle","Classes 6–8","₹48,000","4"],["Secondary","Classes 9–10","₹60,000","4"],["Senior secondary","Classes 11–12","₹72,000","4"]].map(r=><tr key={r[0]}><td><b>{r[0]}</b></td><td>{r[1]}</td><td className="fee-amount">{r[2]}</td><td>{r[3]} quarterly</td><td><span className="fee-status done">Active</span></td></tr>)}</tbody></table></div>}
-{tab==="Student ledger"&&<div className="fee-ledger"><div className="fee-ledgerhero"><div><small>STUDENT ACCOUNT</small><h3>Aarav Sharma</h3><span>STU-2401 · Class 10-A</span></div><div><small>Balance due</small><b>₹24,000</b></div></div><div className="fee-ledgerrows"><div><span>Opening balance · 01 Apr 2026</span><b>₹36,500</b></div><div><span>Payments received</span><b className="credit">− ₹12,500</b></div><div><span>Current outstanding</span><b>₹24,000</b></div></div><button className="fee-btn light" onClick={()=>setNotice("Choose a student ledger once searchable student accounts are connected.")}>Find another student</button></div>}
-</div><div className="fee-bottom"><div><ReceiptIndianRupee size={18}/><div><b>Receipts & reconciliation</b><p>Receipt numbering, payment verification and daily cash summary.</p></div><button onClick={()=>setNotice("Daily reconciliation report is on the implementation roadmap.")}>Open reconciliation ↗</button></div><div><ArrowUpRight size={18}/><div><b>Collection reports</b><p>Class-wise collections, dues aging and installment summaries.</p></div><button onClick={()=>setNotice("Collection reporting will use live ledger data after database integration.")}>View reports ↗</button></div></div><footer className="fee-footer">Accounts workspace <span>Demo UI · sample transaction data · browser-session state only</span></footer></section>
-{modal&&<div className="fee-overlay" onClick={()=>setModal(false)}><section className="fee-modal" onClick={e=>e.stopPropagation()}><button className="fee-close" onClick={()=>setModal(false)}>×</button><h2>Record a payment</h2><p>Capture a manually received school fee payment.</p><label>Student<select value={student} onChange={e=>setStudent(e.target.value)}><option>Aarav Sharma</option><option>Ananya Verma</option></select></label><label>Fee head<select value={feeType} onChange={e=>setFeeType(e.target.value)}>{["Tuition fee","Admission fee","Examination fee","Hostel fee","Transport (legacy not enabled)","Other"].filter(x=>x!=="Transport (legacy not enabled)").map(x=><option key={x}>{x}</option>)}</select></label><label>Amount received (₹)<input type="number" min="1" value={amount} onChange={e=>setAmount(e.target.value)}/></label><label>Payment method<select value={method} onChange={e=>setMethod(e.target.value as Pay["method"])}>{["Cash","UPI","Bank transfer","Cheque"].map(x=><option key={x}>{x}</option>)}</select></label><div className="fee-modalactions"><button className="fee-btn light" onClick={()=>setModal(false)}>Cancel</button><button className="fee-btn primary" onClick={record}><CheckCircle2 size={15}/> Save payment</button></div><small className="fee-hint">Receipt generation and accounting audit trail will be connected to the server workflow.</small></section></div>}
-{receipt&&<div className="fee-overlay" onClick={()=>setReceipt(null)}><section className="fee-modal fee-receiptmodal" onClick={e=>e.stopPropagation()}><button className="fee-close" onClick={()=>setReceipt(null)}>×</button><div className="fee-receiptbadge"><CheckCircle2 size={25}/></div><h2>Payment recorded</h2><p>Receipt preview · Brighton Academy</p><div className="fee-receiptbox"><small>RECEIPT NUMBER</small><b>{receipt.receipt}</b><hr/><span>Received from</span><strong>{receipt.student}</strong><span>Payment reference</span><strong>{receipt.id}</strong><span>Payment method</span><strong>{receipt.method}</strong><span>Amount received</span><strong className="fee-receiptamount">{rupee(receipt.amount)}</strong></div><button className="fee-btn primary fee-full" onClick={()=>{setNotice("Receipt print/PDF will be enabled with server-generated receipts.");setReceipt(null)}}><Printer size={15}/> Print receipt</button></section></div>}</main>}
-function Stat({icon,label,value,sub,color}:any){return <div className="fee-stat"><span className={"fee-staticon "+color}>{icon}</span><div><small>{label}</small><b>{value}</b><em>{sub}</em></div></div>}
+
+type AnyRecord = Record<string, any>;
+type Student = AnyRecord;
+type Invoice = AnyRecord;
+type Payment = AnyRecord;
+type Structure = AnyRecord;
+const rupee = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(n || 0));
+const dateText = (v: string | Date) => v ? new Date(v).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+const today = () => new Date().toISOString().slice(0, 10);
+async function api<T = AnyRecord>(url: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(url, { ...options, headers: { "Content-Type": "application/json", ...options?.headers } });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "The request could not be completed.");
+  return data as T;
+}
+function downloadCsv(filename: string, rows: string[][]) {
+  const csv = rows.map(row => row.map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+  link.download = filename; link.click(); URL.revokeObjectURL(link.href);
+}
+export default function Fees() {
+  const [tab, setTab] = useState("Invoices");
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [structures, setStructures] = useState<Structure[]>([]);
+  const [students, setStudents] = useState<Student[]>([]);
+  const [classes, setClasses] = useState<AnyRecord[]>([]);
+  const [years, setYears] = useState<AnyRecord[]>([]);
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("all");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [modal, setModal] = useState<"structure" | "invoice" | "payment" | null>(null);
+  const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
+  const [detailPayments, setDetailPayments] = useState<Payment[]>([]);
+  const [receipt, setReceipt] = useState<Payment | null>(null);
+  const [invoiceFilter, setInvoiceFilter] = useState("all");
+
+  const refresh = useCallback(async () => {
+    setLoading(true); setError("");
+    try {
+      const [i, p, f, s, c, y] = await Promise.all([
+        api<{ invoices: Invoice[] }>("/api/fee-invoices?page=1&pageSize=100"),
+        api<{ payments: Payment[] }>("/api/fee-payments?page=1&pageSize=100"),
+        api<{ feeStructures: Structure[] }>("/api/fee-structures"),
+        api<{ students: Student[] }>("/api/students?page=1&pageSize=100&status=active"),
+        api<{ classes: AnyRecord[] }>("/api/classes"),
+        api<{ academicYears: AnyRecord[] }>("/api/academic-years"),
+      ]);
+      setInvoices(i.invoices || []); setPayments(p.payments || []); setStructures(f.feeStructures || []);
+      setStudents(s.students || []); setClasses(c.classes || []); setYears(y.academicYears || []);
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to load fee data."); }
+    finally { setLoading(false); }
+  }, []);
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  const filteredInvoices = useMemo(() => invoices.filter(x => {
+    const matchesStatus = invoiceFilter === "all" || x.status === invoiceFilter;
+    const term = query.toLowerCase();
+    const matchesQuery = !term || [x.studentName, x.admissionNumber, x.invoiceNumber, x.className, x.feeStructureName].some(v => String(v || "").toLowerCase().includes(term));
+    return matchesStatus && matchesQuery;
+  }), [invoices, invoiceFilter, query]);
+  const filteredPayments = useMemo(() => payments.filter(x => {
+    const matchesStatus = status === "all" || x.paymentMethod === status;
+    const term = query.toLowerCase();
+    return matchesStatus && (!term || [x.studentName, x.admissionNumber, x.receiptNumber, x.transactionReference].some(v => String(v || "").toLowerCase().includes(term)));
+  }), [payments, status, query]);
+  const outstanding = invoices.reduce((sum, x) => sum + Number(x.dueAmount || 0), 0);
+  const collected = payments.reduce((sum, x) => sum + Number(x.amount || 0), 0);
+  const overdue = invoices.filter(x => x.status !== "paid" && new Date(x.dueDate) < new Date(new Date().toDateString())).length;
+
+  async function openInvoice(invoice: Invoice) {
+    setSelectedInvoice(invoice); setError("");
+    try {
+      const data = await api<{ invoice: Invoice; payments: Payment[] }>(`/api/fee-invoices/${invoice._id}`);
+      setSelectedInvoice(data.invoice); setDetailPayments(data.payments || []);
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to load invoice."); }
+  }
+  async function submitStructure(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setSaving(true); setError(""); setNotice("");
+    const form = new FormData(event.currentTarget);
+    const items = String(form.get("items") || "").split("\n").map(line => line.trim()).filter(Boolean).map((line, index) => {
+      const [name, amount] = line.split("|").map(x => x.trim());
+      return { code: name.toUpperCase().replace(/[^A-Z0-9]+/g, "_").slice(0, 30) || `FEE_${index + 1}`, name, amount: Number(amount) };
+    });
+    try {
+      await api("/api/fee-structures", { method: "POST", body: JSON.stringify({ name: form.get("name"), classId: form.get("classId"), academicYearId: form.get("academicYearId"), frequency: form.get("frequency"), items }) });
+      setModal(null); setNotice("Fee structure created."); await refresh();
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to create fee structure."); }
+    finally { setSaving(false); }
+  }
+  async function submitInvoice(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setSaving(true); setError(""); setNotice("");
+    const form = new FormData(event.currentTarget);
+    try {
+      await api("/api/fee-invoices", { method: "POST", body: JSON.stringify({ studentId: form.get("studentId"), feeStructureId: form.get("feeStructureId"), dueDate: form.get("dueDate") }) });
+      setModal(null); setNotice("Invoice generated successfully."); await refresh();
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to generate invoice."); }
+    finally { setSaving(false); }
+  }
+  async function submitPayment(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (!selectedInvoice) return;
+    setSaving(true); setError(""); setNotice("");
+    const form = new FormData(event.currentTarget);
+    try {
+      const result = await api<{ payment: Payment; invoice: Invoice }>(`/api/fee-invoices/${selectedInvoice._id}/payments`, { method: "POST", body: JSON.stringify({ amount: Number(form.get("amount")), paymentMethod: form.get("paymentMethod"), transactionReference: form.get("transactionReference"), paidAt: form.get("paidAt"), remarks: form.get("remarks") }) });
+      setReceipt(result.payment); setSelectedInvoice(result.invoice); setModal(null); await refresh(); await openInvoice(result.invoice);
+      setNotice("Payment recorded and receipt number generated.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to record payment."); }
+    finally { setSaving(false); }
+  }
+  function exportPayments() {
+    downloadCsv("fee-payments.csv", [["Receipt","Student","Admission No.","Amount","Method","Reference","Paid At"], ...filteredPayments.map(p => [p.receiptNumber,p.studentName,p.admissionNumber,p.amount,p.paymentMethod,p.transactionReference || "",dateText(p.paidAt)])]);
+  }
+  function exportInvoices() {
+    downloadCsv("fee-invoices.csv", [["Invoice","Student","Admission No.","Class","Fee Plan","Total","Paid","Due","Due Date","Status"], ...filteredInvoices.map(x => [x.invoiceNumber,x.studentName,x.admissionNumber,x.className,x.feeStructureName,x.totalAmount,x.paidAmount,x.dueAmount,dateText(x.dueDate),x.status])]);
+  }
+  const activeYears = years.filter(y => y.status !== "completed");
+  const availableStructures = structures.filter(x => x.isActive);
+  const studentStructures = (studentId: string) => {
+    const student = students.find(s => s._id === studentId);
+    return availableStructures.filter(f => student && String(f.classId) === String(student.classId) && String(f.academicYearId) === String(student.academicYearId));
+  };
+
+  return <main className="fee-shell">
+    <header className="fee-top"><a href="/">← Workspace</a><span>/</span><b>Fees & Payments</b><div className="fee-topright"><span>Live fee records</span><button className="fee-btn light" onClick={() => void refresh()}><RefreshCw size={14}/> Refresh</button></div></header>
+    <section className="fee-content">
+      <div className="fee-heading"><div><div className="fee-kicker">ACCOUNTS WORKSPACE</div><h1>Fees & Payments</h1><p>Configure fee plans, generate invoices, record manual collections and issue receipts.</p></div><div className="fee-actions"><button className="fee-btn light" onClick={() => { setError(""); setModal("structure"); }}><Plus size={15}/> Fee structure</button><button className="fee-btn primary" onClick={() => { setError(""); setModal("invoice"); }}><FileText size={15}/> Generate invoice</button></div></div>
+      <div className="fee-stats">
+        <Stat icon={<Wallet/>} label="Collected (loaded records)" value={rupee(collected)} sub={`${payments.length} payment records`} color="green"/>
+        <Stat icon={<ReceiptIndianRupee/>} label="Outstanding (loaded records)" value={rupee(outstanding)} sub="Unpaid invoice balances" color="amber"/>
+        <Stat icon={<Users/>} label="Active students loaded" value={String(students.length)} sub="Student directory" color="blue"/>
+        <Stat icon={<Clock3/>} label="Overdue invoices" value={String(overdue)} sub="Past due date, not fully paid" color="violet"/>
+      </div>
+      {(error || notice) && <div className={error ? "fee-alert error" : "fee-alert"}>{error || notice}<button onClick={() => { setError(""); setNotice(""); }}>×</button></div>}
+      <div className="fee-panel">
+        <div className="fee-panelhead"><div><h2>Fee management</h2><p>Database-backed invoices, collections and fee configuration</p></div><div className="fee-tabs">{["Invoices","Payments","Fee structures"].map(t => <button key={t} className={tab === t ? "active" : ""} onClick={() => { setTab(t); setQuery(""); }}>{t}</button>)}</div></div>
+        {tab !== "Fee structures" && <div className="fee-tools"><div className="fee-search"><Search size={15}/><input placeholder={tab === "Payments" ? "Search student, receipt or reference..." : "Search student, invoice or fee plan..."} value={query} onChange={e => setQuery(e.target.value)}/></div>
+          {tab === "Payments" ? <select value={status} onChange={e => setStatus(e.target.value)}><option value="all">All methods</option><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="cheque">Cheque</option></select> : <select value={invoiceFilter} onChange={e => setInvoiceFilter(e.target.value)}><option value="all">All invoice statuses</option><option value="unpaid">Unpaid</option><option value="partial">Partially paid</option><option value="paid">Paid</option><option value="overdue">Overdue</option></select>}
+          <button className="fee-btn light" onClick={tab === "Payments" ? exportPayments : exportInvoices}><Download size={14}/> Export CSV</button>
+        </div>}
+        {loading ? <div className="fee-empty">Loading fee records…</div> : tab === "Invoices" ? <div className="fee-tablewrap"><table className="fee-table"><thead><tr><th>STUDENT</th><th>INVOICE</th><th>FEE PLAN</th><th>DUE DATE</th><th>TOTAL</th><th>PAID</th><th>BALANCE</th><th>STATUS</th><th></th></tr></thead><tbody>{filteredInvoices.map(x => <tr key={x._id}><td><div className="fee-person"><span>{String(x.studentName || "?").split(" ").map((v: string) => v[0]).join("")}</span><b>{x.studentName}<small>{x.admissionNumber} · {x.className}-{x.section}</small></b></div></td><td><b className="fee-paymentid">{x.invoiceNumber}</b></td><td>{x.feeStructureName}</td><td>{dateText(x.dueDate)}</td><td className="fee-amount">{rupee(x.totalAmount)}</td><td>{rupee(x.paidAmount)}</td><td className="fee-amount">{rupee(x.dueAmount)}</td><td><span className={"fee-status " + (x.status === "paid" ? "done" : x.status === "overdue" ? "pending" : "partial")}>{x.status}</span></td><td><button className="fee-eye" title="View invoice" onClick={() => void openInvoice(x)}><Eye size={15}/></button></td></tr>)}</tbody></table>{filteredInvoices.length === 0 && <div className="fee-empty">No invoices found. Generate an invoice to get started.</div>}</div>
+        : tab === "Payments" ? <div className="fee-tablewrap"><table className="fee-table"><thead><tr><th>STUDENT</th><th>RECEIPT</th><th>DATE</th><th>METHOD</th><th>REFERENCE</th><th>AMOUNT</th><th></th></tr></thead><tbody>{filteredPayments.map(p => <tr key={p._id}><td><div className="fee-person"><span>{String(p.studentName || "?").split(" ").map((v: string) => v[0]).join("")}</span><b>{p.studentName}<small>{p.admissionNumber}</small></b></div></td><td><b className="fee-paymentid">{p.receiptNumber}</b></td><td>{dateText(p.paidAt)}</td><td><span className="fee-method">{p.paymentMethod?.replace("_", " ")}</span></td><td>{p.transactionReference || "—"}</td><td className="fee-amount">{rupee(p.amount)}</td><td><button className="fee-eye" title="Receipt" onClick={() => setReceipt(p)}><Eye size={15}/></button></td></tr>)}</tbody></table>{filteredPayments.length === 0 && <div className="fee-empty">No payments match this search.</div>}</div>
+        : <div className="fee-structures"><div className="fee-structhead"><div><h3>Configured fee plans</h3><p>Fee items and amounts by class and academic year</p></div><button className="fee-btn primary" onClick={() => { setError(""); setModal("structure"); }}><Plus size={14}/> Add structure</button></div><div className="fee-tablewrap"><table className="fee-table"><thead><tr><th>PLAN</th><th>CLASS</th><th>ACADEMIC YEAR</th><th>FREQUENCY</th><th>ITEMS</th><th>TOTAL</th><th>STATUS</th></tr></thead><tbody>{structures.map(f => <tr key={f._id}><td><b>{f.name}</b></td><td>{f.className}</td><td>{f.academicYearName}</td><td>{f.frequency}</td><td>{(f.items || []).map((x: AnyRecord) => x.name).join(", ")}</td><td className="fee-amount">{rupee(f.totalAmount)}</td><td><span className={"fee-status " + (f.isActive ? "done" : "pending")}>{f.isActive ? "Active" : "Archived"}</span></td></tr>)}</tbody></table>{structures.length === 0 && <div className="fee-empty">No fee structures configured yet.</div>}</div></div>}
+        <div className="fee-foot"><span>{tab === "Payments" ? `Showing ${filteredPayments.length} of ${payments.length} loaded payments` : tab === "Invoices" ? `Showing ${filteredInvoices.length} of ${invoices.length} loaded invoices` : `${structures.length} fee structures`}</span><span>List is limited to the latest 100 records.</span></div>
+      </div>
+      <div className="fee-bottom"><div><ReceiptIndianRupee size={18}/><div><b>Receipts & reconciliation</b><p>Open a payment receipt to review and print the receipt details.</p></div><button onClick={() => setTab("Payments")}>View payments ↗</button></div><div><FileText size={18}/><div><b>Invoice balances</b><p>Review outstanding amounts and record partial or full payments.</p></div><button onClick={() => setTab("Invoices")}>View invoices ↗</button></div></div>
+      <footer className="fee-footer">Accounts workspace <span>Connected to authenticated fee APIs · exports include loaded records</span></footer>
+    </section>
+
+    {modal === "structure" && <div className="fee-overlay" onClick={() => setModal(null)}><form className="fee-modal fee-formmodal" onSubmit={submitStructure} onClick={e => e.stopPropagation()}><button type="button" className="fee-close" onClick={() => setModal(null)}>×</button><h2>Create fee structure</h2><p>Define a fee plan for one class and academic year.</p><label>Plan name<input name="name" required maxLength={120} placeholder="e.g. Class 10 Annual Fees"/></label><label>Class<select name="classId" required defaultValue=""><option value="" disabled>Select class</option>{classes.filter(c => c.isActive).map(c => <option key={c._id} value={c._id}>{c.name}</option>)}</select></label><label>Academic year<select name="academicYearId" required defaultValue=""><option value="" disabled>Select academic year</option>{activeYears.map(y => <option key={y._id} value={y._id}>{y.name}</option>)}</select></label><label>Frequency<select name="frequency" defaultValue="annual"><option value="annual">Annual</option><option value="term">Term</option><option value="monthly">Monthly</option><option value="one_time">One time</option></select></label><label>Fee items <small>(one item per line: Fee name | Amount)</small><textarea name="items" required rows={4} placeholder={"Tuition Fee | 30000\nDevelopment Fee | 5000\nLibrary Fee | 1000"}/></label><div className="fee-modalactions"><button type="button" className="fee-btn light" onClick={() => setModal(null)}>Cancel</button><button className="fee-btn primary" disabled={saving}>{saving ? "Saving…" : "Create structure"}</button></div></form></div>}
+
+    {modal === "invoice" && <div className="fee-overlay" onClick={() => setModal(null)}><form className="fee-modal fee-formmodal" onSubmit={submitInvoice} onClick={e => e.stopPropagation()}><button type="button" className="fee-close" onClick={() => setModal(null)}>×</button><h2>Generate fee invoice</h2><p>Choose an active student and a matching fee plan.</p><label>Student<select name="studentId" required defaultValue=""><option value="" disabled>Select student</option>{students.map(s => <option key={s._id} value={s._id}>{s.name} · {s.admissionNumber} · {s.className}-{s.section}</option>)}</select></label><label>Fee structure<select name="feeStructureId" required defaultValue=""><option value="" disabled>Select matching fee structure</option>{availableStructures.map(f => <option key={f._id} value={f._id}>{f.name} · {f.className} · {f.academicYearName} · {rupee(f.totalAmount)}</option>)}</select></label><label>Due date<input name="dueDate" type="date" required min={today()} defaultValue={today()}/></label><div className="fee-modalactions"><button type="button" className="fee-btn light" onClick={() => setModal(null)}>Cancel</button><button className="fee-btn primary" disabled={saving || !students.length || !availableStructures.length}>{saving ? "Generating…" : "Generate invoice"}</button></div><small className="fee-hint">The server validates that the selected fee structure matches the student's class and academic year. Duplicate invoices are rejected.</small></form></div>}
+
+    {modal === "payment" && selectedInvoice && <div className="fee-overlay" onClick={() => setModal(null)}><form className="fee-modal fee-formmodal" onSubmit={submitPayment} onClick={e => e.stopPropagation()}><button type="button" className="fee-close" onClick={() => setModal(null)}>×</button><h2>Record manual payment</h2><p>{selectedInvoice.invoiceNumber} · Balance {rupee(selectedInvoice.dueAmount)}</p><label>Amount received (₹)<input name="amount" type="number" min="0.01" max={selectedInvoice.dueAmount} step="0.01" required/></label><label>Payment method<select name="paymentMethod" defaultValue="cash"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="cheque">Cheque</option></select></label><label>Transaction / cheque reference<input name="transactionReference" maxLength={100} placeholder="Required for UPI, bank transfer and cheque"/></label><label>Payment date<input name="paidAt" type="date" required defaultValue={today()}/></label><label>Remarks<textarea name="remarks" rows={2} maxLength={500}/></label><div className="fee-modalactions"><button type="button" className="fee-btn light" onClick={() => setModal(null)}>Cancel</button><button className="fee-btn primary" disabled={saving}>{saving ? "Saving…" : "Save payment"}</button></div></form></div>}
+
+    {selectedInvoice && !modal && <div className="fee-overlay" onClick={() => setSelectedInvoice(null)}><section className="fee-modal fee-detailmodal" onClick={e => e.stopPropagation()}><button className="fee-close" onClick={() => setSelectedInvoice(null)}>×</button><div className="fee-kicker">FEE INVOICE</div><h2>{selectedInvoice.invoiceNumber}</h2><p>{selectedInvoice.studentName} · {selectedInvoice.admissionNumber} · {selectedInvoice.className}-{selectedInvoice.section}</p><div className="fee-detailgrid"><span>Total amount<strong>{rupee(selectedInvoice.totalAmount)}</strong></span><span>Paid<strong>{rupee(selectedInvoice.paidAmount)}</strong></span><span>Balance<strong>{rupee(selectedInvoice.dueAmount)}</strong></span></div><div className="fee-receiptbox"><b>Fee items</b>{(selectedInvoice.items || []).map((item: AnyRecord, i: number) => <div className="fee-itemrow" key={i}><span>{item.name}</span><strong>{rupee(item.amount)}</strong></div>)}<hr/><div className="fee-itemrow"><b>Due date · {dateText(selectedInvoice.dueDate)}</b><span className={"fee-status " + (selectedInvoice.status === "paid" ? "done" : "pending")}>{selectedInvoice.status}</span></div></div><h3 className="fee-subheading">Payment history</h3>{detailPayments.map(p => <div className="fee-historyrow" key={p._id}><span><b>{p.receiptNumber}</b><small>{dateText(p.paidAt)} · {p.paymentMethod}</small></span><strong>{rupee(p.amount)}</strong></div>)}{detailPayments.length === 0 && <p className="fee-hint">No payments recorded for this invoice.</p>}<div className="fee-modalactions"><button className="fee-btn light" onClick={() => setSelectedInvoice(null)}>Close</button>{Number(selectedInvoice.dueAmount) > 0 && <button className="fee-btn primary" onClick={() => { setError(""); setModal("payment"); }}><Plus size={14}/> Record payment</button>}</div></section></div>}
+
+    {receipt && <div className="fee-overlay" onClick={() => setReceipt(null)}><section className="fee-modal fee-receiptmodal" onClick={e => e.stopPropagation()}><button className="fee-close" onClick={() => setReceipt(null)}>×</button><div className="fee-receiptbadge"><CheckCircle2 size={25}/></div><h2>Payment receipt</h2><p>Brighton Academy · Official payment record</p><div className="fee-receiptbox"><small>RECEIPT NUMBER</small><b>{receipt.receiptNumber}</b><hr/><span>Received from</span><strong>{receipt.studentName}</strong><span>Admission number</span><strong>{receipt.admissionNumber}</strong><span>Payment method</span><strong>{receipt.paymentMethod?.replace("_", " ")}</strong>{receipt.transactionReference && <><span>Transaction reference</span><strong>{receipt.transactionReference}</strong></>}<span>Payment date</span><strong>{dateText(receipt.paidAt)}</strong><span>Amount received</span><strong className="fee-receiptamount">{rupee(receipt.amount)}</strong></div><button className="fee-btn primary fee-full" onClick={() => window.print()}><Printer size={15}/> Print receipt</button></section></div>}
+  </main>;
+}
+function Stat({ icon, label, value, sub, color }: { icon: React.ReactNode; label: string; value: string; sub: string; color: string }) {
+  return <div className="fee-stat"><span className={"fee-staticon " + color}>{icon}</span><div><small>{label}</small><b>{value}</b><em>{sub}</em></div></div>;
+}
