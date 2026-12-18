@@ -3,7 +3,7 @@
 Single-school management workspace built with Next.js App Router, TypeScript, React and MongoDB.
 
 ## Frontend
-The admin UI contains Dashboard, Students, Admissions, Examinations & Results, Fees & Manual Payments, Staff, Notices, Reports, Certificates, Hostel, Users & Permissions, and Settings. Students, Admissions, Examinations & Results, Fees & Manual Payments, and Staff are connected to backend APIs; remaining module screens are being integrated incrementally.
+The admin UI contains Dashboard, Students, Admissions, Examinations & Results, Fees & Manual Payments, Staff, Notices, Reports, Certificates, Hostel, Users & Permissions, and Settings. Students, Admissions, Examinations & Results, Fees & Manual Payments, Staff, and Notices are connected to backend APIs; remaining module screens are being integrated incrementally.
 
 ## Backend foundation
 - MongoDB through Mongoose with a reusable connection cache.
@@ -200,3 +200,16 @@ The Staff workspace now uses the staff and department APIs instead of local demo
 - No salary, payroll or staff appraisal features are included.
 
 The directory currently loads up to 100 records and filters them in the browser; server-side search/pagination controls can be expanded for larger staff directories. No local build, lint, typecheck, browser test or live database test has been run in this repository session.
+
+
+### Phase 2Q — Notices and Communication UI integration
+The Notices workspace now uses the authenticated notice APIs:
+- Loads real notice records with search and category/status filters (first 100 records loaded).
+- Creates notices with categories, audience targeting, optional class selection, pinning and optional expiry.
+- Saves drafts, schedules future publication and publishes immediately.
+- Opens notice details, edits draft/scheduled notices, pins/unpins notices, publishes scheduled/draft notices early and archives notices.
+- Published content remains locked by the API; archived notices are immutable. The UI follows the backend's allowed status transitions.
+- Class choices are loaded from active school classes where the signed-in user has Students permission. If class-list access is unavailable, the rest of the notice board remains available; class-targeted creation requires an authorized class list.
+- Server-side Notices permission checks and audit logging remain enforced by the existing API. Scheduled publication still depends on the trusted server-side cron endpoint and its configured secret.
+
+Notices are internal ERP announcements only. Email, SMS, WhatsApp and parent/student portal delivery are not included. The page currently loads up to 100 notices; server-side search/filter pagination can be expanded for larger datasets. No local build, lint, typecheck, browser test or live database test has been run in this repository session.
