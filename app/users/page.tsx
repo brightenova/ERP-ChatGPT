@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, Check, KeyRound, LoaderCircle, Plus, Search, ShieldCheck, Users, X } from "lucide-react";
-import { useSession } from "next-auth/react";
 import "./users.css";
 
 type Role = "school_admin" | "principal" | "accountant" | "teacher" | "receptionist";
@@ -32,7 +31,6 @@ async function api<T>(url:string, init?:RequestInit):Promise<ApiResult<T>> {
 }
 function dateLabel(value?:string|null){if(!value)return "Never";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});}
 export default function UsersPage(){
- const {data:session}=useSession();
  const [users,setUsers]=useState<UserRow[]>([]),[total,setTotal]=useState(0),[page,setPage]=useState(1),[pages,setPages]=useState(1);
  const [query,setQuery]=useState(""),[roleFilter,setRoleFilter]=useState(""),[activeFilter,setActiveFilter]=useState("");
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
@@ -41,7 +39,6 @@ export default function UsersPage(){
  const [overrides,setOverrides]=useState<Partial<Record<ModuleKey,boolean>>>({});
  const [resetTarget,setResetTarget]=useState<UserRow|null>(null),[resetPassword,setResetPassword]=useState("");
  const [tab,setTab]=useState<"accounts"|"roles">("accounts");
- const isAdmin=session?.user?.role==="school_admin";
  const load=useCallback(async()=>{
   setLoading(true);setError("");
   try{
@@ -54,7 +51,7 @@ export default function UsersPage(){
   }catch(e){setError(e instanceof Error?e.message:"Unable to load user accounts.");}
   finally{setLoading(false);}
  },[page,query,roleFilter,activeFilter]);
- useEffect(()=>{if(isAdmin)void load();else setLoading(false);},[isAdmin,load]);
+ useEffect(()=>{void load();},[load]);
  const activeCount=useMemo(()=>users.filter(u=>u.isActive).length,[users]);
  function openCreate(){setEditing(null);setName("");setEmail("");setRole("teacher");setActive(true);setPassword("");setOverrides({});setModal(true);setError("");}
  async function openEdit(user:UserRow){
@@ -76,8 +73,8 @@ export default function UsersPage(){
     await api<{user:UserRow}>(`/api/users/${editing._id}`,{method:"PATCH",body:JSON.stringify({name:name.trim(),email:email.trim(),role,isActive:active,permissions:overrides})});
     setNotice("User account updated.");
    }else{
-    const created=await api<{user:UserRow}>("/api/users",{method:"POST",body:JSON.stringify({name:name.trim(),email:email.trim(),password,role})});
-    if(Object.keys(overrides).length)await api<{user:UserRow}>(`/api/users/${created.user._id}`,{method:"PATCH",body:JSON.stringify({permissions:overrides})});
+    const created=await api<{user:{id:string}}>("/api/users",{method:"POST",body:JSON.stringify({name:name.trim(),email:email.trim(),password,role})});
+    if(Object.keys(overrides).length)await api<{user:UserRow}>(`/api/users/${created.user.id}`,{method:"PATCH",body:JSON.stringify({permissions:overrides})});
     setNotice("Account created. The user must change the temporary password after signing in.");
    }
    setModal(false);await load();
@@ -93,7 +90,6 @@ export default function UsersPage(){
  }
  async function showDetails(user:UserRow){setBusy(true);setError("");try{const d=await api<{user:UserRow}>(`/api/users/${user._id}`);setDetail(d.user);}catch(e){setError(e instanceof Error?e.message:"Unable to load user details.");}finally{setBusy(false);}}
  function exportUsers(){const rows=[["Name","Email","Role","Status","Last login"],...users.map(u=>[u.name,u.email,roleLabels[u.role],u.isActive?"Active":"Inactive",dateLabel(u.lastLoginAt)])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");const url=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="school-user-accounts.csv";a.click();URL.revokeObjectURL(url);}
- if(!isAdmin)return <div className="users-page"><div className="users-heading"><div><div className="users-eyebrow">ADMINISTRATION • ACCESS CONTROL</div><h1>Users &amp; Permissions</h1><p>This area is restricted to school administrators.</p></div></div><div className="users-panel users-empty">Your account does not have permission to manage users.</div></div>;
  return <div className="users-page">
   <div className="users-heading"><div><div className="users-eyebrow">ADMINISTRATION • ACCESS CONTROL</div><h1>Users &amp; Permissions</h1><p>Create staff accounts, assign system roles and manage individual module access.</p></div><button className="users-primary" onClick={openCreate}><Plus size={16}/> Add user</button></div>
   <div className="users-stats"><div><span className="us-icon blue"><Users/></span><small>Matching accounts</small><b>{total}</b><em>Current filter results</em></div><div><span className="us-icon green"><ShieldCheck/></span><small>Active on this page</small><b>{activeCount}</b><em>Can sign in</em></div><div><span className="us-icon violet"><KeyRound/></span><small>System roles</small><b>{roles.length}</b><em>Predefined access profiles</em></div><div><span className="us-icon amber"><Users/></span><small>Current page</small><b>{page} / {pages}</b><em>20 accounts per page</em></div></div>
