@@ -2,6 +2,9 @@ import type { NextAuthConfig } from "next-auth";
 import type { Role, PermissionSet } from "@/lib/access-control";
 
 export const authConfig = {
+  // Auth.js requires a providers array when initializing middleware.
+  // The edge-compatible middleware uses no providers; lib/auth.ts adds Credentials.
+  providers: [],
   session: { strategy: "jwt", maxAge: 60 * 60 * 8 },
   pages: { signIn: "/login" },
   callbacks: {
