@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { School, CalendarDays, GraduationCap, SlidersHorizontal, Wallet, FileBadge, Save, Plus, Trash2, Check, Settings2, ShieldCheck, Bell, LoaderCircle, Archive, RefreshCw } from "lucide-react";
+import { School, CalendarDays, GraduationCap, SlidersHorizontal, Wallet, FileBadge, Save, Plus, Trash2, Check, Settings2, ShieldCheck, LoaderCircle, Archive } from "lucide-react";
 import "./settings.css";
 
 type Tab="School profile"|"Academic year"|"Classes & sections"|"Grading"|"Fee settings"|"Certificates"|"System preferences";
