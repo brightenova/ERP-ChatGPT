@@ -227,3 +227,16 @@ The Reports workspace is connected to the aggregate report APIs:
 - CSV export of the currently selected report. Report endpoints enforce the Reports permission and log report access.
 
 The report APIs return aggregate data rather than personal student/staff records. Date and academic-year filters apply where supported by each report's underlying data. CSV export reflects the currently loaded report dataset. No PDF report generation, scheduled report delivery, local build, lint, typecheck, browser test or live database test has been run in this repository session.
+
+
+### Phase 2S — Certificates and Student Documents UI integration
+The Certificates workspace now uses the authenticated certificate and document APIs:
+- Loads certificate records, templates, active students and student-document requirements from MongoDB (certificate register and student roster are limited to the first 100 records in this UI).
+- Creates certificate drafts from active student/template snapshots and allows issuing drafts; the server allocates the unique certificate number.
+- Displays certificate records, searches/filters by status, exports the currently loaded register to CSV and provides a browser print view.
+- Allows issued certificates to be revoked with a required reason and provides an internal certificate-number verification lookup.
+- Creates certificate templates and activates/deactivates existing templates.
+- Registers student document requirements and updates requested/received/verified/rejected statuses with server-side validation.
+- All actions continue to use the Certificates permission and existing audit logging.
+
+The document register stores metadata only. Actual file uploads, private previews, signed downloads and PDF certificate generation are not yet implemented; these require the planned private Cloudflare R2 storage and document-rendering work. No local build, lint, typecheck, browser test or live database test has been run in this repository session.
