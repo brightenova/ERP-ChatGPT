@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Search, Plus, FileBadge, Download, Printer, Eye, X, FileText, CheckCircle2, RefreshCw, ShieldCheck } from "lucide-react";
+import { Search, Plus, FileBadge, Download, Printer, Eye, X, FileText, CheckCircle2, RefreshCw, ShieldCheck, ArrowUpRight } from "lucide-react";
 import "./certificates.css";
 
 type Student={_id:string;name:string;admissionNumber:string;className:string;section:string};
