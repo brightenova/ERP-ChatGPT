@@ -388,3 +388,7 @@ User-account and certificate-register search now escape regular-expression metac
 
 ### Phase 2AO — API access-control review
 Reviewed the application API route handlers for authentication and permission enforcement. Data and management endpoints use the shared `requirePermission` or `requireRole` guards, which reload the active user from MongoDB and validate the session version before allowing access. The Auth.js handler is intentionally public for sign-in/session flows; the health endpoint is intentionally public and returns only service/database availability; scheduled notice publication is protected by the configured `CRON_SECRET` bearer token with timing-safe comparison and requires a configured system audit actor. Student-document file upload/download and certificate PDF generation are permission-protected. No additional unauthenticated business-data endpoint was identified in this review. Build, runtime and penetration testing remain pending.
+
+
+### Phase 2AP — Role-based page access and navigation
+The edge-compatible Auth.js authorization callback now maps workspace routes to their module permissions and redirects users without access to the dashboard. The workspace sidebar also hides modules the signed-in role cannot access. Both use the same role defaults and per-user permission overrides as the API permission model. API endpoints continue to enforce permissions independently on every request; page-level checks are an additional layer, not a replacement. Build and runtime verification remain pending.
