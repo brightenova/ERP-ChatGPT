@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     if (!user) throw new Error("UNAUTHENTICATED");
     const valid = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash);
     if (!valid) return NextResponse.json({ error: "Current password is incorrect." }, { status: 400 });
-    user.set({ passwordHash: await bcrypt.hash(parsed.data.newPassword, 12), mustChangePassword: false });
+    user.set({ passwordHash: await bcrypt.hash(parsed.data.newPassword, 12), mustChangePassword: false, sessionVersion: (user.sessionVersion ?? 0) + 1 });
     await user.save();
     await writeAuditLog({ action: "password_changed", module: "users", recordId: user._id.toString() });
     return NextResponse.json({ message: "Password changed successfully. Sign in again to refresh your session." });
