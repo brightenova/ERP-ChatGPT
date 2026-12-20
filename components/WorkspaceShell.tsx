@@ -53,7 +53,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const role = session?.user?.role as Role | undefined;
   const permissions = session?.user?.permissions;
   const allowedItems = groups.flatMap(group => group.items).filter(item => {
-    const moduleByPath: Record<string, ModuleKey> = { "/students": "students", "/admissions": "admissions", "/examinations": "examinations", "/fees": "fees", "/staff": "staff", "/notices": "notices", "/reports": "reports", "/certificates": "certificates", "/hostel": "hostel", "/users": "users", "/settings": "settings" };
+    const moduleByPath: Record<string, ModuleKey> = { "/": "dashboard", "/students": "students", "/admissions": "admissions", "/examinations": "examinations", "/fees": "fees", "/staff": "staff", "/notices": "notices", "/reports": "reports", "/certificates": "certificates", "/hostel": "hostel", "/users": "users", "/settings": "settings" };
     const module = moduleByPath[item.href];
     return role === "school_admin" || (role ? (permissions?.[module] ?? ROLE_DEFAULTS[role]?.[module] ?? false) : false);
   });
