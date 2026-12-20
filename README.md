@@ -311,3 +311,11 @@ The Reports workspace now includes a print-friendly output action for the curren
 - Uses a dedicated A4 print stylesheet with simplified navigation, report panels, KPI cards and compact tables.
 - Opens the browser's native print dialog; users can print on paper or choose **Save as PDF**. No server-side PDF library or additional dependency is required.
 - The output respects the active report tab and its currently loaded filters. CSV export remains available separately.
+
+
+### Phase 2Y — Hostel resident allocation pagination
+The Hostel Management resident list now uses the existing API pagination support:
+- Loads allocations in pages of 100 rather than showing only the first 100 records.
+- Adds Previous / Next controls and a total-record/page indicator.
+- Keeps the selected status and hostel filters while navigating pages.
+- Displays the current page range and total allocation count.
