@@ -380,3 +380,7 @@ Student directory search now escapes regular-expression metacharacters before bu
 
 ### Phase 2AM — Safer admissions, staff and notice search
 Admissions, staff and notice directory search now escapes regular-expression metacharacters before querying MongoDB. Search input is interpreted literally, not as user-supplied regex syntax. Existing search length limits remain in place. Build and browser verification remain pending.
+
+
+### Phase 2AN — Safer user and certificate search
+User-account and certificate-register search now escape regular-expression metacharacters before querying MongoDB, treating search text as literal input. Existing search length limits remain in place. Build and browser verification remain pending.
