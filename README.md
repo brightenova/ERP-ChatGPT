@@ -348,3 +348,7 @@ The hostel allocation detail view now provides a complete per-student allocation
 
 ### Phase 2AF — Hostel-wise printable resident register
 The Occupancy report now includes a hostel selector to load the selected hostel's complete current resident register. The register retrieves every page of active allocations (not just the currently visible page), sorts residents by room and bed, and includes student/admission details, class/section, room, bed, academic year, allocation number and start date. A dedicated print stylesheet formats the register for A4 landscape printing and browser Save as PDF while keeping the normal application UI out of the printed output. Build and browser verification remain pending.
+
+
+### Phase 2AG — Individual student hostel record
+The student allocation history view now includes a print-ready individual hostel record. It identifies the student by name, admission number, class/section and academic year; summarizes the current active hostel/room/bed assignment (or confirms there is no active allocation); and lists every allocation chronologically with hostel, room, bed, dates, academic year, allocation number, status and checkout reason. The **Print / Save PDF** action opens the browser print dialog with an A4 portrait layout containing only the individual record. The hostel UI state declaration was also corrected so the resident-register state is declared within the component. Build and browser verification remain pending.
