@@ -4,6 +4,9 @@ export function apiError(error: unknown) {
   if (error instanceof Error && error.message === "UNAUTHENTICATED") {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
+  if (error instanceof Error && error.message === "SESSION_REVOKED") {
+    return NextResponse.json({ error: "Your session has expired because your account security settings changed. Please sign in again." }, { status: 401 });
+  }
   if (error instanceof Error && error.message === "PASSWORD_CHANGE_REQUIRED") {
     return NextResponse.json({ error: "You must change your password before using the school ERP." }, { status: 403 });
   }
