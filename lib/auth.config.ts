@@ -31,7 +31,7 @@ export const authConfig = {
         const role = auth.user.role as Role;
         const permissions = auth.user.permissions as PermissionSet | undefined;
         const allowed = role === "school_admin" || (permissions?.[required] ?? ROLE_DEFAULTS[role]?.[required] ?? false);
-        if (!allowed) return Response.redirect(new URL("/?access=denied", request.nextUrl));
+        if (!allowed) return Response.redirect(new URL("/access-denied", request.nextUrl));
       }
       return true;
     },
