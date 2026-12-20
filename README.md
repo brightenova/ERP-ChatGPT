@@ -345,3 +345,6 @@ Hostel allocation and resident transfer forms now retrieve the selected room's a
 
 ### Phase 2AE — Student allocation history
 The hostel allocation detail view now provides a complete per-student allocation history. It retrieves every page of allocation records for the selected student, then displays the records chronologically with hostel, room, bed, start/end dates, academic year, allocation number, current status and checkout reason where available. This makes room changes and transfer history easier to review without changing or deleting historical allocation records. Build and browser verification remain pending.
+
+### Phase 2AF — Hostel-wise printable resident register
+The Occupancy report now includes a hostel selector to load the selected hostel's complete current resident register. The register retrieves every page of active allocations (not just the currently visible page), sorts residents by room and bed, and includes student/admission details, class/section, room, bed, academic year, allocation number and start date. A dedicated print stylesheet formats the register for A4 landscape printing and browser Save as PDF while keeping the normal application UI out of the printed output. Build and browser verification remain pending.
