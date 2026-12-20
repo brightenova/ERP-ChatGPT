@@ -329,4 +329,4 @@ The Hostel Management resident register now applies search and filters in the al
 - Escapes search text before building the case-insensitive database query and limits search length and page size.
 - The active-resident KPI now uses the occupancy report total rather than the currently visible page.
 
-CSV export continues to export the currently displayed (filtered) page. Build and browser verification remain pending.
+CSV export now fetches every page matching the current search, status and hostel filters, then downloads the complete filtered result set. The export button shows progress and reports the number of exported records. Build and browser verification remain pending.
