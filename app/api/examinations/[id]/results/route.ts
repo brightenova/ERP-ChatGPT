@@ -64,7 +64,10 @@ export async function POST(request:NextRequest,context:Context){
     subjectMarks:marks,totalObtained,totalMaximum,percentage,grade,result,
    }},upsert:true}});
   }
-  if(ops.length) await ExamResult.bulkWrite(ops);
+  // Use the native collection bulk writer: the nested subjectMarks array is a
+  // plain MongoDB document array, while Mongoose types it as a DocumentArray.
+  // The operations are constructed from validated exam/student records above.
+  if(ops.length) await ExamResult.collection.bulkWrite(ops as never);
   await writeAuditLog({action:"examination_marks_saved",module:"examinations",recordId:id,metadata:{studentCount:ops.length}});
   return NextResponse.json({success:true,saved:ops.length});
  }catch(error){
