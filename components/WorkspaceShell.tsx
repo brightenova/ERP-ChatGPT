@@ -27,9 +27,9 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const { data: session } = useSession();
   const userName = session?.user?.name?.trim() || "School administrator";
   const userRole = session?.user?.role
-    ? session.user.role.replace(/_/g, " ").replace(/\\b\\w/g, letter => letter.toUpperCase())
+    ? session.user.role.replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase())
     : "School administrator";
-  const initials = userName.split(/\\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "BA";
+  const initials = userName.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "BA";
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
