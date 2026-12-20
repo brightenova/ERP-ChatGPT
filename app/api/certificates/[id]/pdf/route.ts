@@ -132,9 +132,10 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
     await connectToDatabase();
     const certificate = await Certificate.findById(id).lean();
     if (!certificate) return NextResponse.json({ error: "Certificate not found." }, { status: 404 });
-    if (certificate.status !== "issued" || !certificate.certificateNumber) {
+    if (certificate.status !== "issued" || !certificateNumber) {
       return NextResponse.json({ error: "Only issued certificates can be downloaded." }, { status: 409 });
     }
+    const certificateNumber = certificate.certificateNumber;
 
     const [school, settings] = await Promise.all([
       SchoolProfile.findOne({ singletonKey: "school" }).lean(),
@@ -150,7 +151,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
       className: certificate.className,
       section: certificate.section,
       academicYear: certificate.academicYearName,
-      certificateNumber: certificate.certificateNumber,
+      certificateNumber: certificateNumber,
       issueDate,
       purpose: certificate.purpose || "",
       schoolName,
@@ -233,7 +234,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
       const metaY = Math.min(bodyTop + bodyHeight + 28, signatureTop - 62);
       doc.lineWidth(0.6).strokeColor("#d8cba8").moveTo(left + 20, metaY - 10).lineTo(right - 20, metaY - 10).stroke();
       doc.font(fonts.bold).fontSize(8).fillColor("#75613a").text("CERTIFICATE NUMBER", left + 20, metaY, { width: 190 });
-      doc.font(fonts.regular).fontSize(10).fillColor("#222222").text(certificate.certificateNumber, left + 20, metaY + 14, { width: 190 });
+      doc.font(fonts.regular).fontSize(10).fillColor("#222222").text(certificateNumber, left + 20, metaY + 14, { width: 190 });
       doc.font(fonts.bold).fontSize(8).fillColor("#75613a").text("DATE OF ISSUE", right - 210, metaY, { width: 190, align: "right" });
       doc.font(fonts.regular).fontSize(10).fillColor("#222222").text(issueDate, right - 210, metaY + 14, { width: 190, align: "right" });
 
@@ -258,9 +259,9 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
       action: "certificate_pdf_downloaded",
       module: "certificates",
       recordId: id,
-      metadata: { certificateNumber: certificate.certificateNumber, userId: actor.id },
+      metadata: { certificateNumber: certificateNumber, userId: actor.id },
     });
-    const safeNumber = certificate.certificateNumber.replace(/[^a-zA-Z0-9_-]/g, "-");
+    const safeNumber = certificateNumber.replace(/[^a-zA-Z0-9_-]/g, "-");
     return new NextResponse(new Uint8Array(pdf), {
       status: 200,
       headers: {
