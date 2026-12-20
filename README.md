@@ -342,3 +342,6 @@ The room-level resident view now includes a bed-by-bed availability grid. Every 
 
 ### Phase 2AD — Vacant-bed selection
 Hostel allocation and resident transfer forms now retrieve the selected room's active allocations and offer only currently vacant bed numbers. The first vacant bed is preselected when available; the bed selector remains disabled while availability is loading or if the lookup fails. Submission also checks that the selected bed belongs to the confirmed vacant-bed list before sending the request, while server-side validation remains authoritative. Rapid room changes cancel stale availability lookups so an older response cannot overwrite the currently selected room. Build and browser verification remain pending.
+
+### Phase 2AE — Student allocation history
+The hostel allocation detail view now provides a complete per-student allocation history. It retrieves every page of allocation records for the selected student, then displays the records chronologically with hostel, room, bed, start/end dates, academic year, allocation number, current status and checkout reason where available. This makes room changes and transfer history easier to review without changing or deleting historical allocation records. Build and browser verification remain pending.
