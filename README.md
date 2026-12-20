@@ -330,3 +330,6 @@ The Hostel Management resident register now applies search and filters in the al
 - The active-resident KPI now uses the occupancy report total rather than the currently visible page.
 
 CSV export now fetches every page matching the current search, status and hostel filters, then downloads the complete filtered result set. The export button shows progress and reports the number of exported records. Build and browser verification remain pending.
+
+### Phase 2AA — Hostel request consistency
+The Hostel workspace now cancels an earlier in-flight data load whenever a newer search, filter, page or refresh request starts. This prevents a slower response for an outdated query from replacing the latest allocation list, pagination totals or occupancy data. Aborted requests do not show misleading errors or clear the loading state for a newer request. The same cancellation is applied when the page effect is cleaned up. Build and browser verification remain pending.
