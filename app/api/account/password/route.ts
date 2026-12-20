@@ -22,6 +22,7 @@ export async function POST(request: NextRequest) {
     await connectToDatabase();
     const user = await User.findOne({ _id: session.user.id, isActive: true }).select("+passwordHash");
     if (!user) throw new Error("UNAUTHENTICATED");
+    if ((user.sessionVersion ?? 0) !== (session.user.sessionVersion ?? 0)) throw new Error("SESSION_REVOKED");
     const valid = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash);
     if (!valid) return NextResponse.json({ error: "Current password is incorrect." }, { status: 400 });
     user.set({ passwordHash: await bcrypt.hash(parsed.data.newPassword, 12), mustChangePassword: false, sessionVersion: (user.sessionVersion ?? 0) + 1 });
