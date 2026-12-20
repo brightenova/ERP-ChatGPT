@@ -15,8 +15,9 @@ async function getCurrentUser() {
   const session = await auth();
   if (!session?.user?.id) throw new Error("UNAUTHENTICATED");
   await connectToDatabase();
-  const current = await User.findById(session.user.id).select("name email role permissions isActive mustChangePassword").lean();
+  const current = await User.findById(session.user.id).select("name email role permissions isActive mustChangePassword sessionVersion").lean();
   if (!current || !current.isActive) throw new Error("UNAUTHENTICATED");
+  if ((current.sessionVersion ?? 0) !== (session.user.sessionVersion ?? 0)) throw new Error("SESSION_REVOKED");
   const permissions = current.permissions instanceof Map
     ? Object.fromEntries(current.permissions) as PermissionSet
     : (current.permissions ?? {}) as PermissionSet;
