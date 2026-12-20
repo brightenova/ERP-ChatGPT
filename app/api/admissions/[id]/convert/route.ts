@@ -35,9 +35,9 @@ export async function POST(_request: NextRequest, context: Context) {
 
     const admissionNumber = await nextNumber("STU");
     const session = await mongoose.startSession();
-    let createdStudent: { _id: Types.ObjectId } | null = null;
+    let createdStudentId: Types.ObjectId | undefined;
     try {
-      await session.withTransaction(async () => {
+      createdStudentId = await session.withTransaction(async () => {
         const [student] = await Student.create([{
           admissionNumber,
           admissionApplicationId: application._id,
@@ -62,15 +62,15 @@ export async function POST(_request: NextRequest, context: Context) {
           { new: true, session },
         );
         if (!updated) throw new Error("APPLICATION_ALREADY_CONVERTED");
-        createdStudent = { _id: student._id };
+        return student._id as Types.ObjectId;
       });
     } finally {
       await session.endSession();
     }
-    if (!createdStudent) throw new Error("STUDENT_CONVERSION_FAILED");
+    if (!createdStudentId) throw new Error("STUDENT_CONVERSION_FAILED");
     await writeAuditLog({ action: "admission_converted_to_student", module: "admissions", recordId: id, metadata: { admissionNumber } });
-    await writeAuditLog({ action: "student_created_from_admission", module: "students", recordId: createdStudent._id.toString(), metadata: { admissionNumber } });
-    const student = await Student.findById(createdStudent._id).lean();
+    await writeAuditLog({ action: "student_created_from_admission", module: "students", recordId: createdStudentId.toString(), metadata: { admissionNumber } });
+    const student = await Student.findById(createdStudentId).lean();
     return NextResponse.json({ student, alreadyConverted: false }, { status: 201 });
   } catch (error) { return apiError(error); }
 }
