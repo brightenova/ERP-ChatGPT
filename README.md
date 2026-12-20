@@ -384,3 +384,7 @@ Admissions, staff and notice directory search now escapes regular-expression met
 
 ### Phase 2AN — Safer user and certificate search
 User-account and certificate-register search now escape regular-expression metacharacters before querying MongoDB, treating search text as literal input. Existing search length limits remain in place. Build and browser verification remain pending.
+
+
+### Phase 2AO — API access-control review
+Reviewed the application API route handlers for authentication and permission enforcement. Data and management endpoints use the shared `requirePermission` or `requireRole` guards, which reload the active user from MongoDB and validate the session version before allowing access. The Auth.js handler is intentionally public for sign-in/session flows; the health endpoint is intentionally public and returns only service/database availability; scheduled notice publication is protected by the configured `CRON_SECRET` bearer token with timing-safe comparison and requires a configured system audit actor. Student-document file upload/download and certificate PDF generation are permission-protected. No additional unauthenticated business-data endpoint was identified in this review. Build, runtime and penetration testing remain pending.
