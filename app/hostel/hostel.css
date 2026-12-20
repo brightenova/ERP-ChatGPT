@@ -23,53 +23,10 @@
 
 .room-resident-list{padding:8px 24px 18px;max-height:360px;overflow:auto}.room-resident-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f4}.room-resident-row>div{display:grid;gap:4px;min-width:0}.room-resident-row b{font:700 12px Manrope;color:#344257}.room-resident-row small{font-size:10px;color:#8997a8}.room-resident-row>span{font-size:11px;font-weight:700;color:#52637a;white-space:nowrap}@media(max-width:560px){.room-resident-list{padding:8px 16px 16px}.room-resident-row{grid-template-columns:minmax(0,1fr) auto}.room-resident-row>small{grid-column:1/-1}}
 
-.bed-availability-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px;margin:10px 0 14px}.bed-slot{min-width:0;border:1px solid #e7ebf1;border-radius:9px;padding:11px;display:grid;gap:6px}.bed-slot>span{font-size:9px;font-weight:800;letter-spacing:.7px;color:#7e8da0}.bed-slot>b{font:700 11px Manrope;overflow-wrap:anywhere}.bed-slot>small{font-size:9px;color:#7e8da0}.bed-slot.occupied{background:#fff7ed;border-color:#f2dfc8}.bed-slot.occupied>b{color:#9a5b20}.bed-slot.vacant{background:#f0faf5;border-color:#d8eee2}.bed-slot.vacant>b{color:#26794f}.bed-availability-legend{display:flex;gap:18px;flex-wrap:wrap;padding:0 0 14px;border-bottom:1px solid #edf0f4;color:#78879a;font-size:10px}.bed-availability-legend span{display:flex;align-items:center;gap:6px}.bed-availability-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}.occupied-dot{background:#d58b43}.vacant-dot{background:#48a878}.room-resident-subheading{font:700 12px Manrope;color:#344257;margin:14px 0 2px}@media(max-width:560px){.bed-availability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-.student-history-list{padding:8px 24px 20px;max-height:520px;overflow:auto}.student-history-summary{display:flex;justify-content:space-between;align-items:center;padding:8px 0 14px;color:#718096;font-size:10px}.student-history-summary b{color:#344257;font-size:12px}.student-history-timeline{display:grid;gap:0}.student-history-item{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;position:relative;padding-bottom:14px}.student-history-item:not(:last-child):before{content:"";position:absolute;left:6px;top:12px;bottom:-2px;width:1px;background:#e5eaf0}.student-history-marker{width:13px;height:13px;border:3px solid #d7e0ea;border-radius:50%;background:#fff;z-index:1;margin-top:3px}.student-history-marker.active{border-color:#39a675}.student-history-marker.transferred{border-color:#d69a4d}.student-history-marker.closed{border-color:#9aa7b6}.student-history-card{min-width:0;border:1px solid #e9edf2;border-radius:9px;padding:11px 12px;background:#fff}.student-history-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.student-history-top>b{font:700 11px Manrope;color:#344257;overflow-wrap:anywhere}.student-history-meta{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:8px;color:#7c8999;font-size:9px}.student-history-card>p{margin:8px 0 0;color:#718096;font-size:10px}@media(max-width:560px){.student-history-list{padding:8px 16px 16px}.student-history-top{flex-direction:column;align-items:flex-start}}
-
-.hostel-register-tools{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid #edf0f4;margin-bottom:14px}.hostel-register-tools>div{display:grid;gap:6px;min-width:220px;flex:1}.hostel-register-tools label{font-size:9px;font-weight:800;letter-spacing:.7px;color:#77869a}.hostel-register-tools select{height:39px;border:1px solid #e1e7ef;border-radius:8px;padding:0 11px;background:#fff;color:#344257;font:500 12px 'DM Sans',sans-serif}.hostel-register-status{display:flex;justify-content:space-between;gap:12px;padding:2px 0 14px;color:#7d8a9b;font-size:10px}.hostel-register-status b{color:#344257}.hostel-print-register{display:none}
-@media print{ @page{size:A4 landscape;margin:12mm}body *{visibility:hidden!important}.hostel-print-register,.hostel-print-register *{visibility:visible!important}.hostel-print-register{display:block!important;position:absolute;left:0;top:0;width:100%;color:#111;font-family:Arial,sans-serif}.hostel-print-register header{text-align:center;margin-bottom:18px}.hostel-print-register header h1{font-size:20px;margin:0 0 5px}.hostel-print-register header h2{font-size:15px;margin:0 0 5px}.hostel-print-register header p{font-size:10px;margin:0;color:#555}.hostel-print-register table{width:100%;border-collapse:collapse;font-size:9px}.hostel-print-register th,.hostel-print-register td{border:1px solid #777;padding:6px 5px;text-align:left;vertical-align:top}.hostel-print-register th{background:#eef1f5!important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hostel-print-register tr{break-inside:avoid}.hostel-print-register footer{text-align:right;font-size:10px;font-weight:700;margin-top:12px}}
-@media(max-width:600px){.hostel-register-tools>div{min-width:100%}.hostel-register-tools>button{flex:1}.hostel-register-status{flex-direction:column}}
 
 
-.hostel-print-student-record{display:none}
-@media print{
- @page{size:A4 portrait;margin:14mm}
- body *{visibility:hidden!important}
- .hostel-print-register,.hostel-print-register *,.hostel-print-student-record,.hostel-print-student-record *{visibility:visible!important}
- .hostel-print-student-record{display:block!important;position:absolute;left:0;top:0;width:100%;color:#111;background:#fff;font-family:Arial,sans-serif}
- .hostel-print-student-record header{text-align:center;margin-bottom:20px;border-bottom:2px solid #333;padding-bottom:12px}
- .hostel-print-student-record header h1{font-size:20px;margin:0 0 8px;text-transform:uppercase}
- .hostel-print-student-record header h2{font-size:17px;margin:0 0 6px}
- .hostel-print-student-record header p{font-size:10px;margin:0;color:#444}
- .hostel-print-student-record section{margin:14px 0 20px;padding:10px;border:1px solid #777;font-size:11px}
- .hostel-print-student-record section h3,.hostel-print-student-record>h3{font-size:12px;margin:0 0 8px}
- .hostel-print-student-record section p{margin:0;line-height:1.5}
- .hostel-print-student-record table{width:100%;border-collapse:collapse;font-size:8px}
- .hostel-print-student-record th,.hostel-print-student-record td{border:1px solid #777;padding:5px 4px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
- .hostel-print-student-record th{background:#eef1f5!important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .hostel-print-student-record tr{break-inside:avoid}
- .hostel-print-student-record footer{text-align:right;font-size:9px;margin-top:14px}
-}
 
-.hostel-print-document{display:none}
-@media print{
- @page{size:A4 portrait;margin:15mm}
- body *{visibility:hidden!important}
- .hostel-print-document[data-active="true"],.hostel-print-document[data-active="true"] *{visibility:visible!important}
- .hostel-print-document[data-active="true"]{display:block!important;position:absolute;left:0;top:0;width:100%;color:#111;background:#fff;font-family:Arial,sans-serif}
- .hostel-print-document header{text-align:center;border-bottom:2px solid #333;padding-bottom:14px;margin-bottom:20px}
- .hostel-print-document header h1{font-size:20px;margin:0 0 9px;text-transform:uppercase}
- .hostel-print-document header h2{font-size:17px;margin:0 0 6px}
- .hostel-print-document header p{font-size:10px;margin:0;color:#444}
- .hostel-print-document section{margin:16px 0}
- .hostel-print-document h3{font-size:12px;margin:12px 0 8px}
- .hostel-print-document table{width:100%;border-collapse:collapse;font-size:10px}
- .hostel-print-document th,.hostel-print-document td{border:1px solid #777;padding:8px 7px;text-align:left;vertical-align:top}
- .hostel-print-document th{background:#eef1f5!important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .hostel-print-document .hostel-print-note{font-size:10px;line-height:1.6;margin:20px 0}
- .hostel-print-signatures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:70px}
- .hostel-print-signatures span{border-top:1px solid #333;padding-top:7px;font-size:9px;text-align:center;min-height:24px}
- .hostel-print-document footer{text-align:right;font-size:9px;margin-top:28px}
- .hostel-clearance-checklist td{height:34px}
-}
+
+
+
+
