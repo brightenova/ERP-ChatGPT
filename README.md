@@ -336,3 +336,6 @@ The Hostel workspace now cancels an earlier in-flight data load whenever a newer
 
 ### Phase 2AB — Room-level resident details
 The Hostel Management Rooms view now provides a **View residents** action on occupied room cards. It retrieves active allocations directly from the hostel allocation API using the selected room ID, rather than relying on the current page of the main resident register. The detail list shows each resident's name, admission number, class/section, bed number and allocation start date. Empty rooms cannot open an empty resident view. Build and browser verification remain pending.
+
+### Phase 2AC — Hostel bed availability
+The room-level resident view now includes a bed-by-bed availability grid. Every bed up to the room's configured capacity is shown as occupied or vacant; occupied slots display the resident name and admission number. A legend summarizes occupied and vacant counts, followed by the resident details list. The view works for completely empty rooms as well as partially or fully occupied rooms. Build and browser verification remain pending.
