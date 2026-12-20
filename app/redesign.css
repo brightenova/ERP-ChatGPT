@@ -1,0 +1,119 @@
+/* Brighton Academy ERP — unified visual refresh */
+:root{
+  --ink:#18263a;--muted:#738198;--muted-2:#98a3b3;--line:#e7ebf1;--surface:#fff;--canvas:#f3f6fa;
+  --brand:#4058d6;--brand-dark:#3048c0;--brand-soft:#edf0ff;--success:#16845b;--success-soft:#e8f6ef;
+  --warning:#b7791f;--warning-soft:#fff5e5;--danger:#c04444;--danger-soft:#fff0ef;
+  --radius:14px;--shadow:0 8px 26px rgba(22,37,65,.055);
+}
+html{background:var(--canvas)}
+body{background:var(--canvas);color:var(--ink);font-family:Inter,'DM Sans',system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;letter-spacing:0}
+button,input,select,textarea{font:inherit}
+button{transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+a{transition:color .16s ease}
+.workspace-shell{background:var(--canvas);color:var(--ink)}
+.workspace-sidebar{background:#fff;border-right:1px solid var(--line);box-shadow:5px 0 24px rgba(24,38,58,.025);padding:20px 14px 14px}
+.workspace-brand-row{padding:0 4px 20px}
+.workspace-brand{gap:12px!important;padding:0 5px 0!important}
+.workspace-brand .brandmark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#4058d6,#7183ef);color:#fff;box-shadow:0 7px 15px #4058d633}
+.workspace-brand b{font-size:15px;letter-spacing:-.3px}
+.workspace-brand small{font-size:9px;letter-spacing:1.8px}
+.sidebar-collapse-button{border-color:transparent;background:#f5f7fb}
+.school-switch{background:#f8f9fc;border-color:#edf0f5;border-radius:12px;margin:0 2px 24px;padding:10px}
+.navgroup{margin-bottom:22px}
+.navgroup>p{font-size:9px;letter-spacing:1.4px;color:#a1aabb;padding-left:12px;margin-bottom:9px}
+.workspace-sidebar .navitem{min-height:42px;border-radius:10px;padding:10px 12px;margin:3px 0;color:#66748a;font-size:12px;font-weight:550;gap:12px}
+.workspace-sidebar .navitem svg{color:#8d9aae;stroke-width:1.8}
+.workspace-sidebar .navitem:hover{background:#f5f7fc;color:var(--brand)}
+.workspace-sidebar .navitem.selected{background:var(--brand-soft);color:var(--brand);font-weight:700}
+.workspace-sidebar .navitem.selected svg{color:var(--brand)}
+.sidebar-bottom{padding-top:12px}
+.helpbox{border:1px solid #e9edfa;background:linear-gradient(145deg,#f7f8ff,#f2f5ff);border-radius:13px;padding:14px;margin-bottom:14px}
+.helpbox p{line-height:1.55}
+.profile{padding:13px 3px 3px;gap:9px;border-top:1px solid var(--line)}
+.profile .avatar,.workspace-topbar .avatar{background:#e9edff;color:#4058c9;font-weight:700}
+.profile b{font-size:11px}
+.profile small{font-size:10px}
+.workspace-sidebar .profile-logout{border:1px solid #e3e8f0;background:#fff;color:#68768b;border-radius:9px;padding:8px 9px;font-size:10px;font-weight:700}
+.workspace-sidebar .profile-logout:hover{background:var(--danger-soft);border-color:#f4d2d0;color:var(--danger)}
+.workspace-main{background:var(--canvas)}
+.workspace-topbar{height:66px;padding:0 30px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.workspace-topbar .crumb{font-size:12px;color:#8a96a8}
+.workspace-topbar .crumb strong{color:var(--ink);font-weight:700}
+.workspace-topbar .topactions{gap:13px}
+.workspace-topbar .search{height:37px;width:240px;border-color:#e8ecf2;border-radius:10px;background:#fafbfe}
+.workspace-topbar .iconbutton{width:34px;height:34px;border-radius:9px;display:grid;place-items:center}
+.workspace-topbar .iconbutton:hover{background:#f2f4fa;color:var(--brand)}
+.workspace-topbar .topactions>button[aria-label="Log out"]{border:1px solid #e3e8f0!important;background:#fff!important;color:#65738a!important;border-radius:9px!important;font-size:11px;font-weight:700}
+.workspace-topbar .topactions>button[aria-label="Log out"]:hover{background:var(--danger-soft)!important;color:var(--danger)!important;border-color:#f1d0ce!important}
+.workspace-content{padding:28px 30px 34px}
+.dashboard-workspace-content{padding:0}
+.content{max-width:1680px;padding:34px 34px 24px}
+.welcome{margin-bottom:25px}
+.welcome h1{font-size:27px;letter-spacing:-1px;color:var(--ink)}
+.welcome p{font-size:13px;color:var(--muted)}
+.eyebrow{font-size:9px;letter-spacing:1.4px}
+.primary,.adm-primary,.fee-primary,.ex-primary,.staff-primary,.notices-primary,.cert-primary,.hostel-primary,.users-primary,.settings-primary{
+  border:1px solid var(--brand)!important;background:var(--brand)!important;color:#fff!important;border-radius:10px!important;
+  box-shadow:0 5px 12px rgba(64,88,214,.16);font-weight:700!important
+}
+.primary:hover,.adm-primary:hover,.fee-primary:hover,.ex-primary:hover,.staff-primary:hover,.notices-primary:hover,.cert-primary:hover,.hostel-primary:hover,.users-primary:hover,.settings-primary:hover{background:var(--brand-dark)!important;box-shadow:0 7px 16px rgba(64,88,214,.22)}
+.stat,.panel,.ministat,.adm-panel,.fee-panel,.ex-panel,.staff-card,.notices-card,.cert-card,.hostel-card,.users-card,.settings-card{
+  border:1px solid var(--line)!important;border-radius:var(--radius)!important;background:#fff!important;box-shadow:var(--shadow)
+}
+.stat{padding:21px}
+.statvalue{color:var(--ink)}
+.panel{padding:23px}
+.panelhead h2{font-size:14px}
+.gridmain,.bottomgrid{gap:18px}
+.search input,.workspace-topbar input{color:var(--ink)}
+/* Shared page headings and page canvas */
+.studentspage,.adm-shell,.fee-shell,.ex-shell,.staff-page,.notices-page,.cert-page,.hostel-page,.reports-page,.settings-page,.users-page{
+  background:var(--canvas)!important;color:var(--ink)!important;font-family:Inter,'DM Sans',system-ui,sans-serif!important
+}
+.studentspage{max-width:1680px;padding:30px 34px!important}
+.adm-content,.fee-content,.ex-content{max-width:1680px!important;padding:30px 34px!important}
+.staff-page,.notices-page,.reports-page{padding:0 34px 32px!important}
+.cert-page,.hostel-page,.settings-page,.users-page{max-width:1680px!important;padding:30px 34px 42px!important}
+.studentintro h1,.adm-title h1,.fee-heading h1,.ex-heading h1,.staff-heading h1,.notices-heading h1,.cert-heading h1,.hostel-heading h1,.reports-heading h1,.settings-heading h1,.users-heading h1{
+  color:var(--ink)!important;letter-spacing:-.8px!important;font-size:27px!important;font-weight:750!important
+}
+.studentintro p,.adm-title p,.fee-heading p,.ex-heading p,.staff-heading p,.notices-heading p,.cert-heading p,.hostel-heading p,.reports-heading p,.settings-heading p,.users-heading p{color:var(--muted)!important}
+.adm-top,.fee-top,.ex-top,.staff-top,.notices-top,.reports-top{background:#fff!important;border-bottom:1px solid var(--line)!important;color:var(--muted)!important}
+.adm-top,.fee-top,.ex-top{padding:0 34px!important}
+.adm-shell,.fee-shell,.ex-shell{min-height:100vh}
+.adm-content,.fee-content,.ex-content{margin:0 auto}
+.adm-panelhead h2,.fee-panelhead h2,.ex-panelhead h2{color:var(--ink)}
+/* Forms, filters, tabs and data grids */
+input,select,textarea{border-color:#dfe5ed!important;border-radius:9px!important;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:#8392ec!important;box-shadow:0 0 0 3px rgba(64,88,214,.11)!important}
+.outline,.softbtn,.filterbutton,.adm-outline,.fee-outline,.ex-outline,.staff-outline,.notices-outline,.cert-outline,.hostel-outline{
+  background:#fff!important;border:1px solid #e1e6ee!important;border-radius:9px!important;color:#5f6e84!important;font-weight:650!important
+}
+.outline:hover,.softbtn:hover,.filterbutton:hover,.adm-outline:hover,.fee-outline:hover,.ex-outline:hover,.staff-outline:hover,.notices-outline:hover,.cert-outline:hover,.hostel-outline:hover{background:#f7f8fc!important;border-color:#cbd4e2!important}
+table{border-collapse:separate!important;border-spacing:0!important}
+th{background:#f7f9fc!important;color:#8591a4!important;font-size:10px!important;letter-spacing:.7px!important;font-weight:750!important}
+td,th{border-color:#edf0f4!important}
+tbody tr:hover{background:#fafbff}
+button:disabled{opacity:.55;cursor:not-allowed}
+[role="dialog"],.modal,.adm-modal,.fee-modal,.ex-modal,.studentmodal,.staff-modal,.notices-modal,.cert-modal,.hostel-modal,.users-modal,.settings-modal{
+  border-radius:16px!important;box-shadow:0 24px 70px rgba(18,32,55,.2)!important
+}
+/* Login gets the same identity */
+.login-shell{font-family:Inter,'DM Sans',system-ui,sans-serif!important;background:#fff}
+.login-brand-panel{background:linear-gradient(145deg,#17294a 0%,#263e76 60%,#4058d6 100%)!important}
+.login-form-panel{background:#fff}
+@media(max-width:1100px){
+ .content,.studentspage,.adm-content,.fee-content,.ex-content,.cert-page,.hostel-page,.settings-page,.users-page{padding-left:22px!important;padding-right:22px!important}
+ .workspace-content{padding-left:22px;padding-right:22px}
+}
+@media(max-width:760px){
+ .workspace-topbar{padding:0 12px;height:60px}
+ .workspace-topbar .topactions{gap:6px}
+ .workspace-topbar .topactions>button[aria-label="Log out"]{padding:7px 8px!important}
+ .workspace-content{padding:18px 12px 24px}
+ .content,.studentspage,.adm-content,.fee-content,.ex-content,.staff-page,.notices-page,.cert-page,.hostel-page,.reports-page,.settings-page,.users-page{padding:18px 12px 26px!important}
+ .welcome,.studentintro,.adm-title,.fee-heading,.ex-heading,.staff-heading,.notices-heading,.cert-heading,.hostel-heading,.reports-heading,.settings-heading,.users-heading{align-items:flex-start!important;gap:14px;flex-wrap:wrap}
+ .welcome h1,.studentintro h1,.adm-title h1,.fee-heading h1,.ex-heading h1,.staff-heading h1,.notices-heading h1,.cert-heading h1,.hostel-heading h1,.reports-heading h1,.settings-heading h1,.users-heading h1{font-size:23px!important}
+ .stats,.studentstats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .workspace-sidebar{z-index:20}
+}
