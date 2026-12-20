@@ -89,6 +89,7 @@ export async function POST(request: NextRequest) {
         parents: "Parents & guardians",
         staff: "Teaching & administrative staff",
         hostel: "Hostel residents",
+        class: "Class",
       } as const)[data.audience],
       classId: classInfo?._id || null,
       className: classInfo?.name || null,
