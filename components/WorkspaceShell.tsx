@@ -22,8 +22,8 @@ const groups: NavigationGroup[] = [
 
 export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  // The dashboard already has its own original layout; keep it unchanged.
-  if (pathname === "/") return <>{children}</>;
+  // Authentication pages use a focused layout without workspace navigation.
+  if (pathname === "/login") return <>{children}</>;
 
   const current = groups.flatMap(group => group.items).find(item => item.href === pathname);
   const title = current?.label ?? "Workspace";
@@ -56,7 +56,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
           <div className="crumb"><Menu size={18}/><span>Workspace</span><b>/</b><strong>{title}</strong></div>
           <div className="topactions"><div className="search"><Search size={16}/><input aria-label="Search" placeholder="Search anything..." /></div><button className="iconbutton" aria-label="Notifications"><Bell size={18}/></button><div className="avatar small">BA</div></div>
         </header>
-        <div className="workspace-content">{children}</div>
+        <div className={"workspace-content " + (pathname === "/" ? "dashboard-workspace-content" : "")}>{children}</div>
       </main>
     </div>
   );
