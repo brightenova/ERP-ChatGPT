@@ -303,3 +303,11 @@ For Devanagari/Hindi and broader Unicode glyph coverage, add licensed TrueType f
 - `public/fonts/NotoSansDevanagari-Bold.ttf`
 
 The PDF generator automatically embeds these files when present. Without them, it falls back to PDFKit's built-in Helvetica fonts, which have limited non-Latin glyph coverage. Use font files you are licensed to distribute with the application.
+
+
+### Phase 2X — Reports print and PDF output
+The Reports workspace now includes a print-friendly output action for the currently selected report:
+- Adds **Print / Save PDF** alongside CSV export.
+- Uses a dedicated A4 print stylesheet with simplified navigation, report panels, KPI cards and compact tables.
+- Opens the browser's native print dialog; users can print on paper or choose **Save as PDF**. No server-side PDF library or additional dependency is required.
+- The output respects the active report tab and its currently loaded filters. CSV export remains available separately.
