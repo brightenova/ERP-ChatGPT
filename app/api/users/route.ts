@@ -25,10 +25,13 @@ export async function GET(request: NextRequest) {
     const pageSize = Math.max(1, Math.min(100, Number(params.get("pageSize") || 20)));
     const filter: Record<string, unknown> = {};
     const search = params.get("search")?.trim().slice(0, 80);
-    if (search) filter.$or = [
-      { name: { $regex: search, $options: "i" } },
-      { email: { $regex: search, $options: "i" } },
-    ];
+    if (search) {
+      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [
+        { name: { $regex: escapedSearch, $options: "i" } },
+        { email: { $regex: escapedSearch, $options: "i" } },
+      ];
+    }
     const role = params.get("role");
     if (role) {
       if (!ROLES.includes(role as (typeof ROLES)[number])) return NextResponse.json({ error: "Invalid role." }, { status: 400 });
