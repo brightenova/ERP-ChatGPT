@@ -6,3 +6,28 @@
 
 .report-year{display:flex;flex-direction:column;gap:3px;color:#8794a7;font-size:9px;font-weight:600}.report-year select{height:37px;min-width:150px;max-width:190px;box-sizing:border-box;border:1px solid #e3e8ef;border-radius:7px;background:#fff;color:#46566d;padding:0 8px;font:10px 'DM Sans'}
 @media(max-width:760px){.report-year{flex:1;min-width:100%}.report-year select{width:100%;max-width:none}}
+
+
+/* Print-friendly report output (use the browser's Save as PDF destination). */
+.reports-print{border:1px solid #dce3ed;border-radius:8px;background:#fff;color:#43546c;padding:0 13px;font:600 11px 'DM Sans';display:flex;align-items:center;gap:8px;cursor:pointer}
+@media print{
+ @page{size:A4 portrait;margin:14mm}
+ body{background:#fff!important}
+ .reports-page{padding:0!important;background:#fff!important;color:#17243a!important}
+ .reports-top,.reports-actions,.report-tabs,.report-refresh,.reports-print,.reports-export,.report-alert button{display:none!important}
+ .reports-heading{padding:0 0 16px!important;display:block!important}
+ .reports-heading h1{font-size:22px!important}
+ .reports-heading p{color:#526174!important}
+ .reports-heading:after{content:"Generated from School ERP • " attr(data-print-date);display:block;font-size:9px;color:#667085;margin-top:7px}
+ .report-kpis{grid-template-columns:repeat(2,1fr)!important;gap:8px!important}
+ .report-kpis>div,.report-panel{box-shadow:none!important;border:1px solid #d9e0e9!important;break-inside:avoid}
+ .reports-grid{grid-template-columns:1fr 1fr!important;gap:9px!important}
+ .report-panel{padding:13px!important}
+ .report-detail{margin:0!important}
+ .report-detail table{min-width:0!important}
+ .report-detail td,.report-detail th{font-size:9px!important;padding:7px!important}
+ .report-summary-list>div{padding:7px 0!important}
+ .reports-disclaimer{margin-top:14px!important;text-align:left!important;color:#667085!important}
+ .report-alert{display:none!important}
+}
+@media(max-width:760px){.reports-print{height:39px;flex:1;justify-content:center}}
