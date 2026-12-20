@@ -352,3 +352,11 @@ The Occupancy report now includes a hostel selector to load the selected hostel'
 
 ### Phase 2AG — Individual student hostel record
 The student allocation history view now includes a print-ready individual hostel record. It identifies the student by name, admission number, class/section and academic year; summarizes the current active hostel/room/bed assignment (or confirms there is no active allocation); and lists every allocation chronologically with hostel, room, bed, dates, academic year, allocation number, status and checkout reason. The **Print / Save PDF** action opens the browser print dialog with an A4 portrait layout containing only the individual record. The hostel UI state declaration was also corrected so the resident-register state is declared within the component. Build and browser verification remain pending.
+
+
+### Phase 2AH — Hostel allocation and checkout documents
+The allocation detail view now provides printable administrative documents:
+- **Print allocation confirmation** produces an A4 confirmation containing the student identity, allocation number, academic year, hostel, room, bed, start/end dates and recorded status, with signature spaces for the student/parent, hostel representative and authorized signatory.
+- **Print checkout clearance** is available only for checked-out allocation records. It includes the previous accommodation and checkout reason, plus a manual clearance checklist for room/bed inspection, key/property return, belongings and Accounts dues review. Signature spaces are provided for the student/parent, hostel representative, Accounts representative and authorized signatory.
+- Clearance checklist entries are intentionally left for staff to complete; the document does not claim that clearance has already occurred.
+- Both documents use a dedicated A4 portrait print layout and browser Print / Save as PDF. No additional PDF dependency is required. Build and browser verification remain pending.
