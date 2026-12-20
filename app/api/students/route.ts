@@ -37,12 +37,7 @@ export async function GET(request: NextRequest) {
     const filter: Record<string, unknown> = {};
     const search = params.get("search")?.trim();
     if (search) {
-      const escapedSearch = search.slice(0, 80).replace(/[.*+?^${}()|[\\]\\]/g, "\\    if (search) filter.$or = [
-      { name: { $regex: search.slice(0, 80), $options: "i" } },
-      { admissionNumber: { $regex: search.slice(0, 80), $options: "i" } },
-      { guardianPhone: { $regex: search.slice(0, 80), $options: "i" } },
-      { guardianName: { $regex: search.slice(0, 80), $options: "i" } },
-    ];");
+      const escapedSearch = search.slice(0, 80).replace(/[.*+?^${}()|[\\]\\]/g, "\\$&");
       filter.$or = [
         { name: { $regex: escapedSearch, $options: "i" } },
         { admissionNumber: { $regex: escapedSearch, $options: "i" } },
