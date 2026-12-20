@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
+import { ROLE_DEFAULTS, type ModuleKey, type Role } from "@/lib/access-control";
 
 type NavigationItem = { label: string; href: string; Icon: LucideIcon };
 type NavigationGroup = { label: string; items: NavigationItem[] };
@@ -49,7 +50,15 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   // Authentication pages use a focused layout without workspace navigation.
   if (pathname === "/login") return <>{children}</>;
 
-  const current = groups.flatMap(group => group.items).find(item => item.href === pathname);
+  const role = session?.user?.role as Role | undefined;
+  const permissions = session?.user?.permissions;
+  const allowedItems = groups.flatMap(group => group.items).filter(item => {
+    const moduleByPath: Record<string, ModuleKey> = { "/students": "students", "/admissions": "admissions", "/examinations": "examinations", "/fees": "fees", "/staff": "staff", "/notices": "notices", "/reports": "reports", "/certificates": "certificates", "/hostel": "hostel", "/users": "users", "/settings": "settings" };
+    const module = moduleByPath[item.href];
+    return role === "school_admin" || (role ? (permissions?.[module] ?? ROLE_DEFAULTS[role]?.[module] ?? false) : false);
+  });
+  const visibleGroups = groups.map(group => ({ ...group, items: group.items.filter(item => allowedItems.includes(item)) })).filter(group => group.items.length > 0);
+  const current = allowedItems.find(item => item.href === pathname);
   const title = current?.label ?? "Workspace";
 
   return (
@@ -60,7 +69,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
           <div><b>Brighton<span> Academy</span></b><small>SCHOOL ERP</small></div>
         </Link><button type="button" className="sidebar-collapse-button" onClick={toggleSidebar} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>{collapsed ? <PanelLeftOpen size={17}/> : <PanelLeftClose size={17}/>}</button></div>
         <div className="school-switch"><div className="school-avatar">BA</div><div><b>Brighton Academy</b><small>Academic year 2025–26</small></div><ChevronDown size={15}/></div>
-        {groups.map(group => (
+        {visibleGroups.map(group => (
           <div className="navgroup" key={group.label}>
             <p>{group.label}</p>
             {group.items.map(({ label, href, Icon }) => (
