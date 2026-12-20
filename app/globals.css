@@ -14,3 +14,6 @@
 .workspace-content{max-width:1600px;margin:0 auto;padding:30px 35px 24px;min-width:0}
 @media(max-width:1200px){.workspace-sidebar{width:220px}.workspace-main{margin-left:220px}.workspace-content{padding:25px 22px}}
 @media(max-width:760px){.workspace-sidebar{width:64px;padding:16px 8px}.workspace-brand{padding:0 4px 22px}.workspace-brand>div:last-child,.workspace-sidebar .school-switch,.workspace-sidebar .navgroup>p,.workspace-sidebar .navitem span,.workspace-sidebar .sidebar-bottom{display:none}.workspace-sidebar .navitem{justify-content:center;padding:12px 0}.workspace-main{margin-left:64px}.workspace-topbar{padding:0 12px}.workspace-topbar .crumb span,.workspace-topbar .crumb b{display:none}.workspace-topbar .search{width:130px}.workspace-content{padding:20px 12px}}
+
+/* The dashboard owns its inner content spacing; the shared shell owns its sidebar and top bar. */
+.dashboard-workspace-content{padding:0}
