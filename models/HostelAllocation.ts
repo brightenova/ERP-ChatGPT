@@ -1,6 +1,6 @@
 import mongoose,{Schema,type InferSchemaType,type Model} from "mongoose";
 const allocationSchema=new Schema({
- allocationNumber:{type:String,required:true,unique:true},studentId:{type:Schema.Types.ObjectId,ref:"Student",required:true,index:true},
+ allocationNumber:{type:String,required:true,unique:true},studentId:{type:Schema.Types.ObjectId,ref:"Student",required:true},
  studentName:{type:String,required:true},admissionNumber:{type:String,required:true},className:{type:String,required:true},section:{type:String,required:true},
  hostelId:{type:Schema.Types.ObjectId,ref:"Hostel",required:true,index:true},hostelName:{type:String,required:true},
  roomId:{type:Schema.Types.ObjectId,ref:"HostelRoom",required:true,index:true},roomNumber:{type:String,required:true},
