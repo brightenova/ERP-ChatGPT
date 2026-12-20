@@ -400,3 +400,7 @@ Hostel settings now prevent changing a hostel from a resident-compatible categor
 
 ### Phase 2AR — Maintenance-mode API enforcement
 Maintenance mode is now enforced centrally by the shared server-side permission and role guards. When enabled, non-administrator users receive HTTP 503 responses from protected school-data APIs, while active school administrators retain access to manage settings and turn maintenance mode off. The setting remains off by default. Sign-in, health checks and the forced password-change endpoint remain available. The maintenance message field is still a configurable display value; the API currently returns a standard maintenance notice. This is API-level enforcement, not a full-screen maintenance page. Build and runtime verification remain pending.
+
+
+### Phase 2AS — Atomic login lockout counters
+Failed-login counters and the temporary 15-minute account lockout are now updated through an atomic MongoDB update pipeline. This avoids concurrent failed sign-in requests overwriting one another's counters and bypassing the five-attempt threshold. Successful sign-ins reset the counter and lock timestamp with a targeted update instead of saving a stale user document. Build and live concurrency verification remain pending.
