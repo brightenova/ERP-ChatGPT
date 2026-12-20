@@ -372,3 +372,7 @@ User accounts now carry a session version included in Auth.js JWTs and sessions.
 
 ### Phase 2AK — HTTP security headers
 The Next.js application now sends baseline browser security headers on all routes: HTTPS Strict-Transport-Security, frame denial, MIME sniffing protection, a strict referrer policy, disabled camera/microphone/geolocation permissions and DNS prefetch control. API responses additionally receive private no-store cache directives so authenticated school data is not stored by shared or browser HTTP caches. A Content Security Policy has not been added yet because the current Next.js UI still needs a compatibility review for inline scripts/styles before enforcing one. Build and browser verification remain pending.
+
+
+### Phase 2AL — Safer student search input
+Student directory search now escapes regular-expression metacharacters before building its case-insensitive MongoDB search conditions. User-entered search text is therefore treated as literal text, not executable regular-expression syntax, reducing the risk of expensive or unexpectedly broad regex queries. The existing 80-character search limit remains in place. Build and browser verification remain pending.
