@@ -19,3 +19,6 @@
 
 
 .hostel-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 2px 2px;color:#8995a6;font-size:11px}.hostel-pagination>div{display:flex;gap:7px}.hostel-pagination button{min-height:34px}@media(max-width:560px){.hostel-pagination{align-items:flex-start;flex-direction:column}.hostel-pagination>div{width:100%}.hostel-pagination button{flex:1}}
+
+
+.room-resident-list{padding:8px 24px 18px;max-height:360px;overflow:auto}.room-resident-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f4}.room-resident-row>div{display:grid;gap:4px;min-width:0}.room-resident-row b{font:700 12px Manrope;color:#344257}.room-resident-row small{font-size:10px;color:#8997a8}.room-resident-row>span{font-size:11px;font-weight:700;color:#52637a;white-space:nowrap}@media(max-width:560px){.room-resident-list{padding:8px 16px 16px}.room-resident-row{grid-template-columns:minmax(0,1fr) auto}.room-resident-row>small{grid-column:1/-1}}
