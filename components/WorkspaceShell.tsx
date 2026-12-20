@@ -51,7 +51,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
         <div className="workspace-brand-row"><Link href="/" className="brand workspace-brand">
           <div className="brandmark"><GraduationCap size={22}/></div>
           <div><b>Brighton<span> Academy</span></b><small>SCHOOL ERP</small></div>
-        </Link>
+        </Link><button type="button" className="sidebar-collapse-button" onClick={toggleSidebar} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>{collapsed ? <PanelLeftOpen size={17}/> : <PanelLeftClose size={17}/>}</button></div>
         <div className="school-switch"><div className="school-avatar">BA</div><div><b>Brighton Academy</b><small>Academic year 2025–26</small></div><ChevronDown size={15}/></div>
         {groups.map(group => (
           <div className="navgroup" key={group.label}>
