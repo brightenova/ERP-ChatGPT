@@ -15,6 +15,7 @@ declare module "next-auth" {
       role: Role;
       permissions: PermissionSet;
       mustChangePassword: boolean;
+      sessionVersion: number;
     } & DefaultSession["user"];
   }
 }
