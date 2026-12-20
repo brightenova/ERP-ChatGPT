@@ -6,6 +6,7 @@ declare module "next-auth" {
     role: Role;
     permissions: PermissionSet;
     mustChangePassword: boolean;
+    sessionVersion: number;
   }
 
   interface Session {
@@ -24,5 +25,6 @@ declare module "next-auth/jwt" {
     role?: Role;
     permissions?: PermissionSet;
     mustChangePassword?: boolean;
+    sessionVersion?: number;
   }
 }
