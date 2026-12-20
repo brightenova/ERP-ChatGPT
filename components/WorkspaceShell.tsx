@@ -26,7 +26,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   if (pathname === "/") return <>{children}</>;
 
   const current = groups.flatMap(group => group.items).find(item => item.href === pathname);
-  const title = current?.[0] ?? "Workspace";
+  const title = current?.label ?? "Workspace";
 
   return (
     <div className="workspace-shell">
