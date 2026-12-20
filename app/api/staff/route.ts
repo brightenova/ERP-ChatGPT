@@ -38,13 +38,16 @@ export async function GET(request: NextRequest) {
     const pageSize = Math.max(1, Math.min(100, Number(params.get("pageSize") || 20)));
     const filter: Record<string, unknown> = {};
     const search = params.get("search")?.trim().slice(0, 80);
-    if (search) filter.$or = [
-      { fullName: { $regex: search, $options: "i" } },
-      { employeeId: { $regex: search, $options: "i" } },
-      { email: { $regex: search, $options: "i" } },
-      { phone: { $regex: search, $options: "i" } },
-      { designation: { $regex: search, $options: "i" } },
-    ];
+    if (search) {
+      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [
+        { fullName: { $regex: escapedSearch, $options: "i" } },
+        { employeeId: { $regex: escapedSearch, $options: "i" } },
+        { email: { $regex: escapedSearch, $options: "i" } },
+        { phone: { $regex: escapedSearch, $options: "i" } },
+        { designation: { $regex: escapedSearch, $options: "i" } },
+      ];
+    }
     const departmentId = params.get("departmentId");
     if (departmentId) {
       if (!Types.ObjectId.isValid(departmentId)) return NextResponse.json({ error: "Invalid department identifier." }, { status: 400 });
