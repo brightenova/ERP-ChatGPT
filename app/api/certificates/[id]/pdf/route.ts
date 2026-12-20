@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
 import { Types } from "mongoose";
 import PDFDocument from "pdfkit";
 import { connectToDatabase } from "@/lib/db";
@@ -11,23 +13,91 @@ import SystemSettings from "@/models/SystemSettings";
 
 export const runtime = "nodejs";
 
+const MAX_LOGO_BYTES = 1024 * 1024;
+
 function formatDate(value: Date | string) {
-  return new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+  return new Date(value).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
 }
 
 function renderTemplate(template: string, values: Record<string, string>) {
-  return template.replace(/\{\{\s*([a-zA-Z]+)\s*\}\}/g, (_match, key: string) => values[key] ?? "");
+  return template.replace(/\\{\\{\\s*([a-zA-Z]+)\\s*\\}\\}/g, (_match, key: string) => values[key] ?? "");
+}
+
+function isPublicIp(address: string) {
+  if (isIP(address) === 4) {
+    const [a, b] = address.split(".").map(Number);
+    return !(
+      a === 0 || a === 10 || a === 127 || a >= 224 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 192 && b === 0) ||
+      (a === 198 && (b === 18 || b === 19))
+    );
+  }
+  if (isIP(address) === 6) {
+    const value = address.toLowerCase();
+    return !(
+      value === "::" || value === "::1" ||
+      value.startsWith("fc") || value.startsWith("fd") ||
+      /^fe[89ab]/.test(value) || value.startsWith("::ffff:")
+    );
+  }
+  return false;
+}
+
+async function loadSchoolLogo(logoUrl?: string) {
+  if (!logoUrl) return null;
+  try {
+    const url = new URL(logoUrl);
+    if (url.protocol !== "https:" || url.username || url.password || !url.hostname) return null;
+    const hostname = url.hostname.toLowerCase();
+    if (hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local")) return null;
+    if (isIP(hostname)) return null;
+    const addresses = await lookup(hostname, { all: true, verbatim: true });
+    if (!addresses.length || addresses.some(item => !isPublicIp(item.address))) return null;
+
+    const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(3500) });
+    if (!response.ok) return null;
+    const contentType = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+    if (contentType !== "image/png" && contentType !== "image/jpeg") return null;
+    const length = Number(response.headers.get("content-length") || 0);
+    if (length > MAX_LOGO_BYTES) return null;
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (bytes.length === 0 || bytes.length > MAX_LOGO_BYTES) return null;
+    const png = bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    const jpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    if ((contentType === "image/png" && !png) || (contentType === "image/jpeg" && !jpeg)) return null;
+    return bytes;
+  } catch {
+    return null;
+  }
 }
 
 function makePdf(draw: (doc: PDFKit.PDFDocument) => void): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ size: "A4", margin: 58, info: { Title: "School Certificate", Author: "School ERP" } });
+    const doc = new PDFDocument({
+      size: "A4",
+      margins: { top: 54, bottom: 54, left: 58, right: 58 },
+      info: { Title: "School Certificate", Author: "School ERP" },
+      compress: true,
+    });
     const chunks: Buffer[] = [];
     doc.on("data", chunk => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)));
     doc.on("end", () => resolve(Buffer.concat(chunks)));
     doc.on("error", reject);
-    draw(doc);
-    doc.end();
+    try {
+      draw(doc);
+      doc.end();
+    } catch (error) {
+      reject(error);
+    }
   });
 }
 
@@ -51,6 +121,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
     const schoolName = school?.name || "School";
     const principalName = school?.principalName || settings?.certificates?.defaultSignatory || "Principal";
     const issueDate = formatDate(certificate.issueDate);
+    const logo = await loadSchoolLogo(school?.logoUrl || undefined);
     const values: Record<string, string> = {
       studentName: certificate.studentName,
       admissionNumber: certificate.admissionNumber,
@@ -66,39 +137,107 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
     const pdf = await makePdf(doc => {
       const left = doc.page.margins.left;
       const right = doc.page.width - doc.page.margins.right;
-      doc.lineWidth(1.2).strokeColor("#9a7b36").rect(left, 42, right - left, doc.page.height - 84).stroke();
-      doc.font("Helvetica-Bold").fontSize(22).fillColor("#183153").text(schoolName.toUpperCase(), left + 24, 78, { width: right - left - 48, align: "center" });
-      if (school?.affiliation) doc.font("Helvetica").fontSize(9).fillColor("#555555").text(school.affiliation, { align: "center" });
-      if (school?.address) doc.fontSize(8).text(school.address, { align: "center" });
-      const contact = [school?.phone, school?.email, school?.website].filter(Boolean).join("  |  ");
-      if (contact) doc.fontSize(8).text(contact, { align: "center" });
-      doc.moveDown(1.4).strokeColor("#9a7b36").moveTo(left + 30, doc.y).lineTo(right - 30, doc.y).stroke();
-      doc.moveDown(2.1);
-      doc.font("Helvetica-Bold").fontSize(19).fillColor("#183153").text(certificate.templateName.toUpperCase(), { align: "center" });
-      doc.moveDown(1.5);
-      doc.font("Helvetica").fontSize(12).fillColor("#222222").text(body, { align: "justify", lineGap: 7 });
-      doc.moveDown(1);
-      doc.fontSize(11).text(`This is to certify that ${certificate.studentName}, Admission No. ${certificate.admissionNumber}, of Class ${certificate.className} - ${certificate.section}, Academic Year ${certificate.academicYearName}, is recorded in the official school records.`, { align: "justify", lineGap: 6 });
-      if (certificate.purpose) {
-        doc.moveDown(0.8);
-        doc.text(`Purpose: ${certificate.purpose}`, { lineGap: 5 });
+      const contentWidth = right - left;
+      const pageBottom = doc.page.height - doc.page.margins.bottom;
+
+      // Double-line frame and subtle corner accents.
+      doc.lineWidth(2).strokeColor("#9a7b36").rect(30, 30, doc.page.width - 60, doc.page.height - 60).stroke();
+      doc.lineWidth(0.7).strokeColor("#c9b77d").rect(37, 37, doc.page.width - 74, doc.page.height - 74).stroke();
+
+      const headerTop = 67;
+      if (logo) {
+        try {
+          doc.image(logo, left + 8, headerTop, { fit: [76, 76], align: "center", valign: "center" });
+        } catch {
+          // A malformed image is ignored; the certificate remains downloadable.
+        }
       }
-      doc.moveDown(2);
-      const metaY = Math.min(doc.y, doc.page.height - 220);
-      doc.font("Helvetica-Bold").fontSize(9).text("CERTIFICATE NUMBER", left + 18, metaY);
-      doc.font("Helvetica").fontSize(10).text(certificate.certificateNumber, left + 18, metaY + 16);
-      doc.font("Helvetica-Bold").fontSize(9).text("DATE OF ISSUE", right - 170, metaY);
-      doc.font("Helvetica").fontSize(10).text(issueDate, right - 170, metaY + 16);
-      const signY = doc.page.height - 155;
-      doc.font("Helvetica").fontSize(10).text("____________________________", left + 20, signY, { width: 190, align: "center" });
-      doc.font("Helvetica-Bold").fontSize(10).text(principalName, left + 20, signY + 16, { width: 190, align: "center" });
-      doc.font("Helvetica").fontSize(9).text("Principal", left + 20, signY + 30, { width: 190, align: "center" });
-      doc.font("Helvetica").fontSize(10).text("____________________________", right - 210, signY, { width: 190, align: "center" });
-      doc.font("Helvetica-Bold").fontSize(10).text("School Seal", right - 210, signY + 16, { width: 190, align: "center" });
-      doc.font("Helvetica").fontSize(8).fillColor("#666666").text("Issued electronically by the School Management System", left, doc.page.height - 72, { width: right - left, align: "center" });
+
+      const schoolTextX = logo ? left + 96 : left + 12;
+      const schoolTextWidth = contentWidth - (logo ? 104 : 24);
+      doc.font("Helvetica-Bold").fontSize(20).fillColor("#17365d")
+        .text(schoolName.toUpperCase(), schoolTextX, headerTop + 4, { width: schoolTextWidth, align: "center" });
+      let headerY = doc.y + 5;
+      if (school?.affiliation) {
+        doc.font("Helvetica").fontSize(9).fillColor("#665a43")
+          .text(school.affiliation, schoolTextX, headerY, { width: schoolTextWidth, align: "center" });
+        headerY = doc.y + 3;
+      }
+      if (school?.address) {
+        doc.font("Helvetica").fontSize(8).fillColor("#555555")
+          .text(school.address, schoolTextX, headerY, { width: schoolTextWidth, align: "center" });
+        headerY = doc.y + 2;
+      }
+      const contact = [school?.phone, school?.email, school?.website].filter(Boolean).join("  |  ");
+      if (contact) {
+        doc.font("Helvetica").fontSize(8).fillColor("#555555")
+          .text(contact, schoolTextX, headerY, { width: schoolTextWidth, align: "center" });
+        headerY = doc.y + 3;
+      }
+
+      const dividerY = Math.max(headerTop + 88, headerY + 10);
+      doc.lineWidth(1.2).strokeColor("#b08b43").moveTo(left + 12, dividerY).lineTo(right - 12, dividerY).stroke();
+
+      const titleY = dividerY + 25;
+      doc.roundedRect(left + 48, titleY, contentWidth - 96, 38, 5).fill("#f4f0e5");
+      doc.font("Helvetica-Bold").fontSize(16).fillColor("#17365d")
+        .text(certificate.templateName.toUpperCase(), left + 58, titleY + 10, {
+          width: contentWidth - 116,
+          align: "center",
+          lineBreak: false,
+          ellipsis: true,
+        });
+
+      const bodyTop = titleY + 66;
+      const signatureTop = pageBottom - 100;
+      const bodyAreaHeight = Math.max(130, signatureTop - bodyTop - 80);
+      let bodyFontSize = 12;
+      let bodyHeight = 0;
+      for (const size of [12, 11, 10, 9]) {
+        doc.font("Helvetica").fontSize(size);
+        bodyHeight = doc.heightOfString(body, { width: contentWidth - 42, align: "justify", lineGap: 6 });
+        bodyFontSize = size;
+        if (bodyHeight <= bodyAreaHeight) break;
+      }
+      doc.font("Helvetica").fontSize(bodyFontSize).fillColor("#242424")
+        .text(body, left + 21, bodyTop, {
+          width: contentWidth - 42,
+          align: "justify",
+          lineGap: bodyFontSize >= 11 ? 6 : 4,
+          height: bodyAreaHeight,
+          ellipsis: true,
+        });
+
+      const metaY = Math.min(bodyTop + bodyHeight + 28, signatureTop - 62);
+      doc.lineWidth(0.6).strokeColor("#d8cba8").moveTo(left + 20, metaY - 10).lineTo(right - 20, metaY - 10).stroke();
+      doc.font("Helvetica-Bold").fontSize(8).fillColor("#75613a").text("CERTIFICATE NUMBER", left + 20, metaY, { width: 190 });
+      doc.font("Helvetica").fontSize(10).fillColor("#222222").text(certificate.certificateNumber, left + 20, metaY + 14, { width: 190 });
+      doc.font("Helvetica-Bold").fontSize(8).fillColor("#75613a").text("DATE OF ISSUE", right - 210, metaY, { width: 190, align: "right" });
+      doc.font("Helvetica").fontSize(10).fillColor("#222222").text(issueDate, right - 210, metaY + 14, { width: 190, align: "right" });
+
+      const signY = pageBottom - 58;
+      doc.lineWidth(0.7).strokeColor("#333333");
+      doc.moveTo(left + 22, signY).lineTo(left + 190, signY).stroke();
+      doc.moveTo(right - 190, signY).lineTo(right - 22, signY).stroke();
+      doc.font("Helvetica-Bold").fontSize(9).fillColor("#222222")
+        .text(principalName, left + 22, signY + 8, { width: 168, align: "center" });
+      doc.font("Helvetica").fontSize(8).fillColor("#666666")
+        .text("Principal", left + 22, signY + 21, { width: 168, align: "center" });
+      doc.font("Helvetica-Bold").fontSize(9).fillColor("#222222")
+        .text("School Seal", right - 190, signY + 8, { width: 168, align: "center" });
+      doc.font("Helvetica").fontSize(7).fillColor("#777777")
+        .text("Official seal / stamp", right - 190, signY + 21, { width: 168, align: "center" });
+
+      doc.font("Helvetica").fontSize(7).fillColor("#777777")
+        .text("Issued electronically by the School Management System", left, pageBottom - 12, { width: contentWidth, align: "center" });
     });
 
-    await writeAuditLog({ action: "certificate_pdf_downloaded", module: "certificates", recordId: id, metadata: { certificateNumber: certificate.certificateNumber, userId: actor.id } });
+    await writeAuditLog({
+      action: "certificate_pdf_downloaded",
+      module: "certificates",
+      recordId: id,
+      metadata: { certificateNumber: certificate.certificateNumber, userId: actor.id },
+    });
     const safeNumber = certificate.certificateNumber.replace(/[^a-zA-Z0-9_-]/g, "-");
     return new NextResponse(new Uint8Array(pdf), {
       status: 200,
