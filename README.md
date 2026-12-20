@@ -281,3 +281,14 @@ The Settings workspace is now connected to the school setup and system-settings 
 - Displays loading, validation, permission and save feedback. Settings API operations retain their server-side authorization and audit logging.
 
 System settings are restricted to the active school administrator role by the API. Maintenance mode is currently stored as configuration only; it is not yet enforced as a global access restriction. Academic-year activation is currently implemented through sequential updates rather than a database transaction. No local build, lint, typecheck, browser test or live database test has been run in this repository session.
+
+
+### Phase 2W — Certificate PDF generation
+The Certificates workspace now supports secure PDF downloads for issued certificates:
+- Adds an authenticated PDF endpoint guarded by the Certificates permission; drafts and revoked certificates cannot be downloaded.
+- Builds a printable A4 certificate with the saved school name, affiliation, contact details and address, certificate template wording, student/admission/class details, academic year, certificate number, issue date and principal signatory.
+- Replaces supported template placeholders: `{{studentName}}`, `{{admissionNumber}}`, `{{className}}`, `{{section}}`, `{{academicYear}}`, `{{certificateNumber}}`, `{{issueDate}}`, `{{purpose}}` and `{{schoolName}}`.
+- Adds a Download PDF action to the issued-certificate preview and logs PDF downloads.
+- PDF generation uses PDFKit. Install dependencies with `npm install` after pulling this update.
+
+The current PDF layout uses PDFKit's built-in fonts and does not yet embed the school's logo or custom font files. Browser printing remains available separately. No local build or PDF rendering test has been run in this repository session.
