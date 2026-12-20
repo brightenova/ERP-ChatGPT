@@ -71,8 +71,22 @@ async function loadSchoolLogo(logoUrl?: string) {
     if (contentType !== "image/png" && contentType !== "image/jpeg") return null;
     const length = Number(response.headers.get("content-length") || 0);
     if (length > MAX_LOGO_BYTES) return null;
-    const bytes = Buffer.from(await response.arrayBuffer());
-    if (bytes.length === 0 || bytes.length > MAX_LOGO_BYTES) return null;
+    const reader = response.body?.getReader();
+    if (!reader) return null;
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_LOGO_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+    const bytes = Buffer.concat(chunks.map(chunk => Buffer.from(chunk)), totalBytes);
+    if (bytes.length === 0) return null;
     const png = bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
     const jpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
     if ((contentType === "image/png" && !png) || (contentType === "image/jpeg" && !jpeg)) return null;
