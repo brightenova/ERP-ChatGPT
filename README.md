@@ -292,3 +292,14 @@ The Certificates workspace now supports secure PDF downloads for issued certific
 - PDF generation uses PDFKit. Install dependencies with `npm install` after pulling this update.
 
 The current PDF layout uses PDFKit's built-in fonts and does not yet embed the school's logo or custom font files. Browser printing remains available separately. No local build or PDF rendering test has been run in this repository session.
+
+
+### Certificate PDF presentation improvements
+
+The issued-certificate PDF download now uses a double-line A4 certificate frame, a centered school identity header, a highlighted certificate title, clearer certificate metadata, and dedicated principal-signature and school-seal areas. The school's logo is embedded when its profile logo URL points to a publicly reachable HTTPS PNG or JPEG image (maximum 1 MB); unsafe/private-network destinations, redirects, unsupported formats and oversized files are ignored so the PDF can still be generated.
+
+For Devanagari/Hindi and broader Unicode glyph coverage, add licensed TrueType font files at:
+- `public/fonts/NotoSansDevanagari-Regular.ttf`
+- `public/fonts/NotoSansDevanagari-Bold.ttf`
+
+The PDF generator automatically embeds these files when present. Without them, it falls back to PDFKit's built-in Helvetica fonts, which have limited non-Latin glyph coverage. Use font files you are licensed to distribute with the application.
