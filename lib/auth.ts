@@ -33,19 +33,33 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) return null;
         const valid = await bcrypt.compare(parsed.data.password, user.passwordHash);
         if (!valid) {
-          const attempts = (user.failedLoginAttempts ?? 0) + 1;
-          user.failedLoginAttempts = attempts;
-          if (attempts >= 5) {
-            user.lockedUntil = new Date(Date.now() + 15 * 60 * 1000);
-            user.failedLoginAttempts = 0;
-          }
-          await user.save();
+          const now = new Date();
+          await User.updateOne(
+            { _id: user._id, isActive: true, $or: [{ lockedUntil: null }, { lockedUntil: { $lte: now } }] },
+            [
+              { $set: { failedLoginAttempts: { $add: [{ $ifNull: ["$failedLoginAttempts", 0] }, 1] } } },
+              {
+                $set: {
+                  lockedUntil: {
+                    $cond: [
+                      { $gte: ["$failedLoginAttempts", 5] },
+                      new Date(now.getTime() + 15 * 60 * 1000),
+                      "$lockedUntil",
+                    ],
+                  },
+                  failedLoginAttempts: {
+                    $cond: [{ $gte: ["$failedLoginAttempts", 5] }, 0, "$failedLoginAttempts"],
+                  },
+                },
+              },
+            ],
+          );
           return null;
         }
-        user.failedLoginAttempts = 0;
-        user.lockedUntil = null;
-        user.lastLoginAt = new Date();
-        await user.save();
+        await User.updateOne(
+          { _id: user._id, isActive: true },
+          { $set: { failedLoginAttempts: 0, lockedUntil: null, lastLoginAt: new Date() } },
+        );
         const permissions = Object.fromEntries(user.permissions ?? []) as PermissionSet;
         return {
           id: user._id.toString(),
