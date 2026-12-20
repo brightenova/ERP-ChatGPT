@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import {
   LayoutDashboard, Users, UserRoundPlus, GraduationCap, Wallet,
   BriefcaseBusiness, Megaphone, ChartNoAxesCombined, FileBadge,
   Building2, ShieldCheck, Settings, Search, Bell, ChevronDown,
-  ArrowUpRight, Menu, PanelLeftClose, PanelLeftOpen, X
+  ArrowUpRight, Menu, PanelLeftClose, PanelLeftOpen, X, LogOut
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -81,14 +81,14 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
         ))}
         <div className="sidebar-bottom">
           <div className="helpbox"><div className="helpicon">✦</div><b>Need a hand?</b><p>Explore the quick-start guide to get familiar with your workspace.</p><button type="button">Open help center <ArrowUpRight size={14}/></button></div>
-          <div className="profile"><div className="avatar">{initials}</div><div><b>{userName}</b><small>{userRole}</small></div></div>
+          <div className="profile"><div className="avatar">{initials}</div><div><b>{userName}</b><small>{userRole}</small></div><button type="button" onClick={() => signOut({ callbackUrl: "/login" })} aria-label="Log out" title="Log out" className="iconbutton"><LogOut size={17}/></button></div>
         </div>
       </aside>
       {mobileOpen && <button type="button" className="sidebar-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)}/>}
       <main className="workspace-main">
         <header className="topbar workspace-topbar">
           <div className="crumb"><button type="button" className="mobile-menu-button" onClick={() => setMobileOpen(value => !value)} aria-label={mobileOpen ? "Close navigation" : "Open navigation"}>{mobileOpen ? <X size={19}/> : <Menu size={19}/>}</button><span>Workspace</span><b>/</b><strong>{title}</strong></div>
-          <div className="topactions"><div className="search"><Search size={16}/><input aria-label="Search" placeholder="Search anything..." /></div><button className="iconbutton" aria-label="Notifications"><Bell size={18}/></button><div className="avatar small">{initials}</div></div>
+          <div className="topactions"><div className="search"><Search size={16}/><input aria-label="Search" placeholder="Search anything..." /></div><button className="iconbutton" aria-label="Notifications"><Bell size={18}/></button><div className="avatar small">{initials}</div><button type="button" onClick={() => signOut({ callbackUrl: "/login" })} aria-label="Log out" title="Log out" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 10px", border: "1px solid var(--border, #e5e7eb)", borderRadius: 8, background: "transparent", cursor: "pointer", whiteSpace: "nowrap" }}><LogOut size={16}/><span>Logout</span></button></div>
         </header>
         <div className={"workspace-content " + (pathname === "/" ? "dashboard-workspace-content" : "")}>{children}</div>
       </main>
