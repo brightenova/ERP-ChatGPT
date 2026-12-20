@@ -25,6 +25,7 @@ export const authConfig = {
         token.role = user.role;
         token.permissions = user.permissions;
         token.mustChangePassword = user.mustChangePassword;
+        token.sessionVersion = user.sessionVersion ?? 0;
       }
       return token;
     },
@@ -34,6 +35,7 @@ export const authConfig = {
         session.user.role = token.role as Role;
         session.user.permissions = token.permissions as PermissionSet;
         session.user.mustChangePassword = Boolean(token.mustChangePassword);
+        session.user.sessionVersion = Number(token.sessionVersion ?? 0);
       }
       return session;
     },
