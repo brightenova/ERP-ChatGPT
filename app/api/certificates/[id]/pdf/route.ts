@@ -82,7 +82,7 @@ async function loadSchoolLogo(logoUrl?: string) {
   }
 }
 
-function makePdf(draw: (doc: PDFKit.PDFDocument) => void): Promise<Buffer> {
+function makePdf(draw: (doc: PDFKit.PDFDocument, fonts: { regular: string; bold: string }) => void): Promise<Buffer> {
   const regularFontPath = join(process.cwd(), "public", "fonts", "NotoSansDevanagari-Regular.ttf");
   const boldFontPath = join(process.cwd(), "public", "fonts", "NotoSansDevanagari-Bold.ttf");
   const regularFont = existsSync(regularFontPath) ? "SchoolRegular" : "Helvetica";
@@ -101,7 +101,7 @@ function makePdf(draw: (doc: PDFKit.PDFDocument) => void): Promise<Buffer> {
     doc.on("end", () => resolve(Buffer.concat(chunks)));
     doc.on("error", reject);
     try {
-      draw(doc);
+      draw(doc, { regular: regularFont, bold: boldFont });
       doc.end();
     } catch (error) {
       reject(error);
@@ -142,7 +142,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
       schoolName,
     };
     const body = renderTemplate(certificate.bodySnapshot, values);
-    const pdf = await makePdf(doc => {
+    const pdf = await makePdf((doc, fonts) => {
       const left = doc.page.margins.left;
       const right = doc.page.width - doc.page.margins.right;
       const contentWidth = right - left;
@@ -163,22 +163,22 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
 
       const schoolTextX = logo ? left + 96 : left + 12;
       const schoolTextWidth = contentWidth - (logo ? 104 : 24);
-      doc.font(boldFont).fontSize(20).fillColor("#17365d")
+      doc.font(fonts.bold).fontSize(20).fillColor("#17365d")
         .text(schoolName.toUpperCase(), schoolTextX, headerTop + 4, { width: schoolTextWidth, align: "center" });
       let headerY = doc.y + 5;
       if (school?.affiliation) {
-        doc.font(regularFont).fontSize(9).fillColor("#665a43")
+        doc.font(fonts.regular).fontSize(9).fillColor("#665a43")
           .text(school.affiliation, schoolTextX, headerY, { width: schoolTextWidth, align: "center" });
         headerY = doc.y + 3;
       }
       if (school?.address) {
-        doc.font(regularFont).fontSize(8).fillColor("#555555")
+        doc.font(fonts.regular).fontSize(8).fillColor("#555555")
           .text(school.address, schoolTextX, headerY, { width: schoolTextWidth, align: "center" });
         headerY = doc.y + 2;
       }
       const contact = [school?.phone, school?.email, school?.website].filter(Boolean).join("  |  ");
       if (contact) {
-        doc.font(regularFont).fontSize(8).fillColor("#555555")
+        doc.font(fonts.regular).fontSize(8).fillColor("#555555")
           .text(contact, schoolTextX, headerY, { width: schoolTextWidth, align: "center" });
         headerY = doc.y + 3;
       }
@@ -188,7 +188,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
 
       const titleY = dividerY + 25;
       doc.roundedRect(left + 48, titleY, contentWidth - 96, 38, 5).fill("#f4f0e5");
-      doc.font(boldFont).fontSize(16).fillColor("#17365d")
+      doc.font(fonts.bold).fontSize(16).fillColor("#17365d")
         .text(certificate.templateName.toUpperCase(), left + 58, titleY + 10, {
           width: contentWidth - 116,
           align: "center",
@@ -202,12 +202,12 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
       let bodyFontSize = 12;
       let bodyHeight = 0;
       for (const size of [12, 11, 10, 9]) {
-        doc.font(regularFont).fontSize(size);
+        doc.font(fonts.regular).fontSize(size);
         bodyHeight = doc.heightOfString(body, { width: contentWidth - 42, align: "justify", lineGap: 6 });
         bodyFontSize = size;
         if (bodyHeight <= bodyAreaHeight) break;
       }
-      doc.font(regularFont).fontSize(bodyFontSize).fillColor("#242424")
+      doc.font(fonts.regular).fontSize(bodyFontSize).fillColor("#242424")
         .text(body, left + 21, bodyTop, {
           width: contentWidth - 42,
           align: "justify",
@@ -218,25 +218,25 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
 
       const metaY = Math.min(bodyTop + bodyHeight + 28, signatureTop - 62);
       doc.lineWidth(0.6).strokeColor("#d8cba8").moveTo(left + 20, metaY - 10).lineTo(right - 20, metaY - 10).stroke();
-      doc.font(boldFont).fontSize(8).fillColor("#75613a").text("CERTIFICATE NUMBER", left + 20, metaY, { width: 190 });
-      doc.font(regularFont).fontSize(10).fillColor("#222222").text(certificate.certificateNumber, left + 20, metaY + 14, { width: 190 });
-      doc.font(boldFont).fontSize(8).fillColor("#75613a").text("DATE OF ISSUE", right - 210, metaY, { width: 190, align: "right" });
-      doc.font(regularFont).fontSize(10).fillColor("#222222").text(issueDate, right - 210, metaY + 14, { width: 190, align: "right" });
+      doc.font(fonts.bold).fontSize(8).fillColor("#75613a").text("CERTIFICATE NUMBER", left + 20, metaY, { width: 190 });
+      doc.font(fonts.regular).fontSize(10).fillColor("#222222").text(certificate.certificateNumber, left + 20, metaY + 14, { width: 190 });
+      doc.font(fonts.bold).fontSize(8).fillColor("#75613a").text("DATE OF ISSUE", right - 210, metaY, { width: 190, align: "right" });
+      doc.font(fonts.regular).fontSize(10).fillColor("#222222").text(issueDate, right - 210, metaY + 14, { width: 190, align: "right" });
 
       const signY = pageBottom - 58;
       doc.lineWidth(0.7).strokeColor("#333333");
       doc.moveTo(left + 22, signY).lineTo(left + 190, signY).stroke();
       doc.moveTo(right - 190, signY).lineTo(right - 22, signY).stroke();
-      doc.font(boldFont).fontSize(9).fillColor("#222222")
+      doc.font(fonts.bold).fontSize(9).fillColor("#222222")
         .text(principalName, left + 22, signY + 8, { width: 168, align: "center" });
-      doc.font(regularFont).fontSize(8).fillColor("#666666")
+      doc.font(fonts.regular).fontSize(8).fillColor("#666666")
         .text("Principal", left + 22, signY + 21, { width: 168, align: "center" });
-      doc.font(boldFont).fontSize(9).fillColor("#222222")
+      doc.font(fonts.bold).fontSize(9).fillColor("#222222")
         .text("School Seal", right - 190, signY + 8, { width: 168, align: "center" });
-      doc.font(regularFont).fontSize(7).fillColor("#777777")
+      doc.font(fonts.regular).fontSize(7).fillColor("#777777")
         .text("Official seal / stamp", right - 190, signY + 21, { width: 168, align: "center" });
 
-      doc.font(regularFont).fontSize(7).fillColor("#777777")
+      doc.font(fonts.regular).fontSize(7).fillColor("#777777")
         .text("Issued electronically by the School Management System", left, pageBottom - 12, { width: contentWidth, align: "center" });
     });
 
