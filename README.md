@@ -319,3 +319,14 @@ The Hostel Management resident list now uses the existing API pagination support
 - Adds Previous / Next controls and a total-record/page indicator.
 - Keeps the selected status and hostel filters while navigating pages.
 - Displays the current page range and total allocation count.
+
+
+### Phase 2Z — Hostel allocation server-side search and filters
+The Hostel Management resident register now applies search and filters in the allocation API before pagination:
+- Searches student name, admission number, allocation number, class/section, hostel, room and academic year across all allocation records.
+- Applies status and hostel filters on the server, so they work across every page.
+- Reports total and page counts for the filtered result set.
+- Escapes search text before building the case-insensitive database query and limits search length and page size.
+- The active-resident KPI now uses the occupancy report total rather than the currently visible page.
+
+CSV export continues to export the currently displayed (filtered) page. Build and browser verification remain pending.
