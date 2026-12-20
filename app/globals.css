@@ -17,3 +17,45 @@
 
 /* The dashboard owns its inner content spacing; the shared shell owns its sidebar and top bar. */
 .dashboard-workspace-content{padding:0}
+
+
+/* Collapsible desktop sidebar and mobile navigation drawer. */
+.workspace-brand-row{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-shrink:0}
+.workspace-brand-row .workspace-brand{min-width:0;padding-right:2px}
+.sidebar-collapse-button{width:30px;height:30px;flex:0 0 30px;border:1px solid #edf0f4;border-radius:8px;background:#fff;color:#7f8b9c;display:grid;place-items:center}
+.sidebar-collapse-button:hover{background:#f5f6fb;color:#5265ed}
+.mobile-menu-button{display:none;border:0;background:transparent;color:#6f7b8e;padding:4px;align-items:center;justify-content:center}
+.sidebar-backdrop{display:none}
+.workspace-shell.sidebar-collapsed .workspace-sidebar{width:76px;padding-left:10px;padding-right:10px}
+.workspace-shell.sidebar-collapsed .workspace-main{margin-left:76px}
+.workspace-shell.sidebar-collapsed .workspace-brand-row{justify-content:center}
+.workspace-shell.sidebar-collapsed .workspace-brand{padding:0 0 24px}
+.workspace-shell.sidebar-collapsed .workspace-brand>div:last-child,
+.workspace-shell.sidebar-collapsed .school-switch,
+.workspace-shell.sidebar-collapsed .navgroup>p,
+.workspace-shell.sidebar-collapsed .navitem span,
+.workspace-shell.sidebar-collapsed .sidebar-bottom{display:none}
+.workspace-shell.sidebar-collapsed .navitem{justify-content:center;padding:12px 0}
+.workspace-shell.sidebar-collapsed .sidebar-collapse-button{margin:0 auto 20px}
+@media(max-width:760px){
+  .workspace-brand-row{justify-content:center}
+  .sidebar-collapse-button{display:none}
+  .mobile-menu-button{display:inline-flex}
+  .workspace-sidebar{width:252px;max-width:82vw;padding:20px 15px;transform:translateX(-105%);transition:transform .22s ease;box-shadow:none;z-index:7}
+  .workspace-shell.mobile-sidebar-open .workspace-sidebar{transform:translateX(0);box-shadow:12px 0 35px #17233722}
+  .workspace-sidebar .workspace-brand{padding:0 10px 24px}
+  .workspace-sidebar .workspace-brand>div:last-child,
+  .workspace-sidebar .school-switch,
+  .workspace-sidebar .navgroup>p,
+  .workspace-sidebar .navitem span,
+  .workspace-sidebar .sidebar-bottom{display:initial}
+  .workspace-sidebar .workspace-brand{display:flex}
+  .workspace-sidebar .school-switch{display:flex}
+  .workspace-sidebar .navgroup>p{display:block}
+  .workspace-sidebar .navitem{justify-content:flex-start;padding:11px 12px}
+  .workspace-sidebar .navitem span{display:inline}
+  .workspace-sidebar .sidebar-bottom{display:block}
+  .workspace-main,.workspace-shell.sidebar-collapsed .workspace-main{margin-left:0}
+  .workspace-shell.sidebar-collapsed .workspace-sidebar{width:252px}
+  .sidebar-backdrop{display:block;position:fixed;inset:0;background:#17233766;border:0;padding:0;z-index:6}
+}
