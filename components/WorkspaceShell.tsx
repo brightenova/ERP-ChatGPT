@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
 import {
   LayoutDashboard, Users, UserRoundPlus, GraduationCap, Wallet,
   BriefcaseBusiness, Megaphone, ChartNoAxesCombined, FileBadge,
@@ -23,6 +24,12 @@ const groups: NavigationGroup[] = [
 
 export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const { data: session } = useSession();
+  const userName = session?.user?.name?.trim() || "School administrator";
+  const userRole = session?.user?.role
+    ? session.user.role.replace(/_/g, " ").replace(/\\b\\w/g, letter => letter.toUpperCase())
+    : "School administrator";
+  const initials = userName.split(/\\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "BA";
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -65,14 +72,14 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
         ))}
         <div className="sidebar-bottom">
           <div className="helpbox"><div className="helpicon">✦</div><b>Need a hand?</b><p>Explore the quick-start guide to get familiar with your workspace.</p><button type="button">Open help center <ArrowUpRight size={14}/></button></div>
-          <div className="profile"><div className="avatar">BA</div><div><b>School administrator</b><small>Brighton Academy</small></div></div>
+          <div className="profile"><div className="avatar">{initials}</div><div><b>{userName}</b><small>{userRole}</small></div></div>
         </div>
       </aside>
       {mobileOpen && <button type="button" className="sidebar-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)}/>}
       <main className="workspace-main">
         <header className="topbar workspace-topbar">
           <div className="crumb"><button type="button" className="mobile-menu-button" onClick={() => setMobileOpen(value => !value)} aria-label={mobileOpen ? "Close navigation" : "Open navigation"}>{mobileOpen ? <X size={19}/> : <Menu size={19}/>}</button><span>Workspace</span><b>/</b><strong>{title}</strong></div>
-          <div className="topactions"><div className="search"><Search size={16}/><input aria-label="Search" placeholder="Search anything..." /></div><button className="iconbutton" aria-label="Notifications"><Bell size={18}/></button><div className="avatar small">BA</div></div>
+          <div className="topactions"><div className="search"><Search size={16}/><input aria-label="Search" placeholder="Search anything..." /></div><button className="iconbutton" aria-label="Notifications"><Bell size={18}/></button><div className="avatar small">{initials}</div></div>
         </header>
         <div className={"workspace-content " + (pathname === "/" ? "dashboard-workspace-content" : "")}>{children}</div>
       </main>
