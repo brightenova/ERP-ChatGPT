@@ -34,7 +34,15 @@ export async function GET(request: NextRequest) {
       filter.status = status;
     }
     const search = params.get("search")?.trim().slice(0, 80);
-    if (search) filter.$or = [{ studentName: { $regex: search, $options: "i" } }, { admissionNumber: { $regex: search, $options: "i" } }, { certificateNumber: { $regex: search, $options: "i" } }, { templateName: { $regex: search, $options: "i" } }];
+    if (search) {
+      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [
+        { studentName: { $regex: escapedSearch, $options: "i" } },
+        { admissionNumber: { $regex: escapedSearch, $options: "i" } },
+        { certificateNumber: { $regex: escapedSearch, $options: "i" } },
+        { templateName: { $regex: escapedSearch, $options: "i" } },
+      ];
+    }
     const page = Math.max(1, Math.min(100000, Number(params.get("page") || 1)));
     const pageSize = Math.max(1, Math.min(100, Number(params.get("pageSize") || 20)));
     const [certificates, total] = await Promise.all([
