@@ -132,7 +132,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
     await connectToDatabase();
     const certificate = await Certificate.findById(id).lean();
     if (!certificate) return NextResponse.json({ error: "Certificate not found." }, { status: 404 });
-    if (certificate.status !== "issued" || !certificateNumber) {
+    if (certificate.status !== "issued" || !certificate.certificateNumber) {
       return NextResponse.json({ error: "Only issued certificates can be downloaded." }, { status: 409 });
     }
     const certificateNumber = certificate.certificateNumber;
