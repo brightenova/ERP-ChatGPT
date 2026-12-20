@@ -16,3 +16,6 @@
 .occupancy-card>div:first-child{display:grid;gap:4px}.occupancy-card b{font:700 13px Manrope;color:#2c3b50}.occupancy-card small,.occupancy-card span{font-size:10px;color:#8997a8}.occupancy-card strong{font:700 13px Manrope;color:#344257}.occupancy-card .room-progress{grid-column:1/-1}
 .hostel-help{font-size:10px;color:#8492a4;line-height:1.5}
 @media(max-width:760px){.hostel-actions{width:100%}.hostel-heading{align-items:flex-start;flex-direction:column}.hostel-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hostel-toolbar{flex-wrap:wrap}.hostel-toolbar>span{width:100%;margin-left:0}.occupancy-list{grid-template-columns:1fr}.building-head{align-items:flex-start;flex-direction:column}}
+
+
+.hostel-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 2px 2px;color:#8995a6;font-size:11px}.hostel-pagination>div{display:flex;gap:7px}.hostel-pagination button{min-height:34px}@media(max-width:560px){.hostel-pagination{align-items:flex-start;flex-direction:column}.hostel-pagination>div{width:100%}.hostel-pagination button{flex:1}}
