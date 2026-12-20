@@ -1,0 +1,59 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  LayoutDashboard, Users, UserRoundPlus, GraduationCap, Wallet,
+  BriefcaseBusiness, Megaphone, ChartNoAxesCombined, FileBadge,
+  Building2, ShieldCheck, Settings, Search, Bell, ChevronDown,
+  ArrowUpRight, Menu
+} from "lucide-react";
+import type { ReactNode } from "react";
+
+const groups = [
+  { label: "OVERVIEW", items: [["Dashboard", "/", LayoutDashboard], ["Students", "/students", Users], ["Admissions", "/admissions", UserRoundPlus], ["Examinations", "/examinations", GraduationCap], ["Fees & payments", "/fees", Wallet]] },
+  { label: "SCHOOL", items: [["Staff", "/staff", BriefcaseBusiness], ["Notices", "/notices", Megaphone], ["Reports", "/reports", ChartNoAxesCombined], ["Certificates", "/certificates", FileBadge], ["Hostel", "/hostel", Building2]] },
+  { label: "ADMINISTRATION", items: [["Users & permissions", "/users", ShieldCheck], ["Settings", "/settings", Settings]] }
+] as const;
+
+export default function WorkspaceShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  // The dashboard already has its own original layout; keep it unchanged.
+  if (pathname === "/") return <>{children}</>;
+
+  const current = groups.flatMap(group => group.items).find(item => item[1] === pathname);
+  const title = current?.[0] ?? "Workspace";
+
+  return (
+    <div className="workspace-shell">
+      <aside className="sidebar workspace-sidebar">
+        <Link href="/" className="brand workspace-brand">
+          <div className="brandmark"><GraduationCap size={22}/></div>
+          <div><b>Brighton<span> Academy</span></b><small>SCHOOL ERP</small></div>
+        </Link>
+        <div className="school-switch"><div className="school-avatar">BA</div><div><b>Brighton Academy</b><small>Academic year 2025–26</small></div><ChevronDown size={15}/></div>
+        {groups.map(group => (
+          <div className="navgroup" key={group.label}>
+            <p>{group.label}</p>
+            {group.items.map(([label, href, Icon]) => (
+              <Link key={href} href={href} className={"navitem " + (pathname === href ? "selected" : "")} aria-current={pathname === href ? "page" : undefined}>
+                <Icon size={18}/><span>{label}</span>
+              </Link>
+            ))}
+          </div>
+        ))}
+        <div className="sidebar-bottom">
+          <div className="helpbox"><div className="helpicon">✦</div><b>Need a hand?</b><p>Explore the quick-start guide to get familiar with your workspace.</p><button type="button">Open help center <ArrowUpRight size={14}/></button></div>
+          <div className="profile"><div className="avatar">BA</div><div><b>School administrator</b><small>Brighton Academy</small></div></div>
+        </div>
+      </aside>
+      <main className="workspace-main">
+        <header className="topbar workspace-topbar">
+          <div className="crumb"><Menu size={18}/><span>Workspace</span><b>/</b><strong>{title}</strong></div>
+          <div className="topactions"><div className="search"><Search size={16}/><input aria-label="Search" placeholder="Search anything..." /></div><button className="iconbutton" aria-label="Notifications"><Bell size={18}/></button><div className="avatar small">BA</div></div>
+        </header>
+        <div className="workspace-content">{children}</div>
+      </main>
+    </div>
+  );
+}
