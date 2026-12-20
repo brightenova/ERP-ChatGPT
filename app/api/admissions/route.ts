@@ -35,11 +35,14 @@ export async function GET(request: NextRequest) {
     const pageSize = Math.max(1, Math.min(100, Number(params.get("pageSize") || 20)));
     const filter: Record<string, unknown> = {};
     const search = params.get("search")?.trim();
-    if (search) filter.$or = [
-      { applicantName: { $regex: search.slice(0, 80), $options: "i" } },
-      { applicationNumber: { $regex: search.slice(0, 80), $options: "i" } },
-      { guardianPhone: { $regex: search.slice(0, 80), $options: "i" } },
-    ];
+    if (search) {
+      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [
+        { applicantName: { $regex: escapedSearch, $options: "i" } },
+        { applicationNumber: { $regex: escapedSearch, $options: "i" } },
+        { guardianPhone: { $regex: escapedSearch, $options: "i" } },
+      ];
+    }
     const status = params.get("status");
     if (status) {
       if (!["pending", "under_review", "approved", "rejected", "waitlisted"].includes(status)) return NextResponse.json({ error: "Invalid admission status." }, { status: 400 });
