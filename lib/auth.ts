@@ -30,8 +30,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           isActive: true,
         }).select("+passwordHash");
         if (!user) return null;
+        if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) return null;
         const valid = await bcrypt.compare(parsed.data.password, user.passwordHash);
-        if (!valid) return null;
+        if (!valid) {
+          const attempts = (user.failedLoginAttempts ?? 0) + 1;
+          user.failedLoginAttempts = attempts;
+          if (attempts >= 5) {
+            user.lockedUntil = new Date(Date.now() + 15 * 60 * 1000);
+            user.failedLoginAttempts = 0;
+          }
+          await user.save();
+          return null;
+        }
+        user.failedLoginAttempts = 0;
+        user.lockedUntil = null;
         user.lastLoginAt = new Date();
         await user.save();
         const permissions = Object.fromEntries(user.permissions ?? []) as PermissionSet;
