@@ -35,9 +35,9 @@ export async function POST(request: NextRequest, context: Context) {
     if (parsed.data.amount > invoice.dueAmount) return NextResponse.json({ error: "Payment exceeds the outstanding balance." }, { status: 400 });
     const receiptNumber = await nextNumber("RCT");
     const session = await mongoose.startSession();
-    let paymentId: Types.ObjectId | null = null;
+    let paymentId: Types.ObjectId | undefined;
     try {
-      await session.withTransaction(async () => {
+      paymentId = await session.withTransaction(async (): Promise<Types.ObjectId> => {
         const updated = await FeeInvoice.findOneAndUpdate(
           { _id: id, dueAmount: { $gte: parsed.data.amount } },
           [
@@ -59,7 +59,7 @@ export async function POST(request: NextRequest, context: Context) {
           transactionReference: parsed.data.transactionReference,
           paidAt: parsed.data.paidAt || new Date(), remarks: parsed.data.remarks,
         }], { session });
-        paymentId = payment._id;
+        return payment._id;
       });
     } finally { await session.endSession(); }
     if (!paymentId) throw new Error("PAYMENT_RECORD_FAILED");
