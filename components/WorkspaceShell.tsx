@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard, Users, UserRoundPlus, GraduationCap, Wallet,
   BriefcaseBusiness, Megaphone, ChartNoAxesCombined, FileBadge,
   Building2, ShieldCheck, Settings, Search, Bell, ChevronDown,
-  ArrowUpRight, Menu
+  ArrowUpRight, Menu, PanelLeftClose, PanelLeftOpen, X
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -22,6 +23,22 @@ const groups: NavigationGroup[] = [
 
 export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setCollapsed(window.localStorage.getItem("brighton-sidebar-collapsed") === "true");
+  }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem("brighton-sidebar-collapsed", String(collapsed));
+  }, [collapsed]);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  const toggleSidebar = () => setCollapsed(value => !value);
   // Authentication pages use a focused layout without workspace navigation.
   if (pathname === "/login") return <>{children}</>;
 
@@ -29,9 +46,9 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const title = current?.label ?? "Workspace";
 
   return (
-    <div className="workspace-shell">
+    <div className={"workspace-shell " + (collapsed ? "sidebar-collapsed " : "") + (mobileOpen ? "mobile-sidebar-open" : "")}>
       <aside className="sidebar workspace-sidebar">
-        <Link href="/" className="brand workspace-brand">
+        <div className="workspace-brand-row"><Link href="/" className="brand workspace-brand">
           <div className="brandmark"><GraduationCap size={22}/></div>
           <div><b>Brighton<span> Academy</span></b><small>SCHOOL ERP</small></div>
         </Link>
@@ -51,9 +68,10 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
           <div className="profile"><div className="avatar">BA</div><div><b>School administrator</b><small>Brighton Academy</small></div></div>
         </div>
       </aside>
+      {mobileOpen && <button type="button" className="sidebar-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)}/>}
       <main className="workspace-main">
         <header className="topbar workspace-topbar">
-          <div className="crumb"><Menu size={18}/><span>Workspace</span><b>/</b><strong>{title}</strong></div>
+          <div className="crumb"><button type="button" className="mobile-menu-button" onClick={() => setMobileOpen(value => !value)} aria-label={mobileOpen ? "Close navigation" : "Open navigation"}>{mobileOpen ? <X size={19}/> : <Menu size={19}/>}</button><span>Workspace</span><b>/</b><strong>{title}</strong></div>
           <div className="topactions"><div className="search"><Search size={16}/><input aria-label="Search" placeholder="Search anything..." /></div><button className="iconbutton" aria-label="Notifications"><Bell size={18}/></button><div className="avatar small">BA</div></div>
         </header>
         <div className={"workspace-content " + (pathname === "/" ? "dashboard-workspace-content" : "")}>{children}</div>
