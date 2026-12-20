@@ -21,7 +21,8 @@
     "zod": "^3.24.1",
     "dotenv": "^16.4.7",
     "@aws-sdk/client-s3": "^3.750.0",
-    "@aws-sdk/s3-request-presigner": "^3.750.0"
+    "@aws-sdk/s3-request-presigner": "^3.750.0",
+    "pdfkit": "^0.17.1"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
@@ -31,6 +32,7 @@
     "eslint": "^9.0.0",
     "eslint-config-next": "^15.3.0",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "@types/pdfkit": "^0.17.3"
   }
 }

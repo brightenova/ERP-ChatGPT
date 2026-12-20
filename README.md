@@ -281,3 +281,131 @@ The Settings workspace is now connected to the school setup and system-settings 
 - Displays loading, validation, permission and save feedback. Settings API operations retain their server-side authorization and audit logging.
 
 System settings are restricted to the active school administrator role by the API. Maintenance mode is currently stored as configuration only; it is not yet enforced as a global access restriction. Academic-year activation is currently implemented through sequential updates rather than a database transaction. No local build, lint, typecheck, browser test or live database test has been run in this repository session.
+
+
+### Phase 2W — Certificate PDF generation
+The Certificates workspace now supports secure PDF downloads for issued certificates:
+- Adds an authenticated PDF endpoint guarded by the Certificates permission; drafts and revoked certificates cannot be downloaded.
+- Builds a printable A4 certificate with the saved school name, affiliation, contact details and address, certificate template wording, student/admission/class details, academic year, certificate number, issue date and principal signatory.
+- Replaces supported template placeholders: `{{studentName}}`, `{{admissionNumber}}`, `{{className}}`, `{{section}}`, `{{academicYear}}`, `{{certificateNumber}}`, `{{issueDate}}`, `{{purpose}}` and `{{schoolName}}`.
+- Adds a Download PDF action to the issued-certificate preview and logs PDF downloads.
+- PDF generation uses PDFKit. Install dependencies with `npm install` after pulling this update.
+
+The current PDF layout uses PDFKit's built-in fonts and does not yet embed the school's logo or custom font files. Browser printing remains available separately. No local build or PDF rendering test has been run in this repository session.
+
+
+### Certificate PDF presentation improvements
+
+The issued-certificate PDF download now uses a double-line A4 certificate frame, a centered school identity header, a highlighted certificate title, clearer certificate metadata, and dedicated principal-signature and school-seal areas. The school's logo is embedded when its profile logo URL points to a publicly reachable HTTPS PNG or JPEG image (maximum 1 MB); unsafe/private-network destinations, redirects, unsupported formats and oversized files are ignored so the PDF can still be generated.
+
+For Devanagari/Hindi and broader Unicode glyph coverage, add licensed TrueType font files at:
+- `public/fonts/NotoSansDevanagari-Regular.ttf`
+- `public/fonts/NotoSansDevanagari-Bold.ttf`
+
+The PDF generator automatically embeds these files when present. Without them, it falls back to PDFKit's built-in Helvetica fonts, which have limited non-Latin glyph coverage. Use font files you are licensed to distribute with the application.
+
+
+### Phase 2X — Reports print and PDF output
+The Reports workspace now includes a print-friendly output action for the currently selected report:
+- Adds **Print / Save PDF** alongside CSV export.
+- Uses a dedicated A4 print stylesheet with simplified navigation, report panels, KPI cards and compact tables.
+- Opens the browser's native print dialog; users can print on paper or choose **Save as PDF**. No server-side PDF library or additional dependency is required.
+- The output respects the active report tab and its currently loaded filters. CSV export remains available separately.
+
+
+### Phase 2Y — Hostel resident allocation pagination
+The Hostel Management resident list now uses the existing API pagination support:
+- Loads allocations in pages of 100 rather than showing only the first 100 records.
+- Adds Previous / Next controls and a total-record/page indicator.
+- Keeps the selected status and hostel filters while navigating pages.
+- Displays the current page range and total allocation count.
+
+
+### Phase 2Z — Hostel allocation server-side search and filters
+The Hostel Management resident register now applies search and filters in the allocation API before pagination:
+- Searches student name, admission number, allocation number, class/section, hostel, room and academic year across all allocation records.
+- Applies status and hostel filters on the server, so they work across every page.
+- Reports total and page counts for the filtered result set.
+- Escapes search text before building the case-insensitive database query and limits search length and page size.
+- The active-resident KPI now uses the occupancy report total rather than the currently visible page.
+
+CSV export now fetches every page matching the current search, status and hostel filters, then downloads the complete filtered result set. The export button shows progress and reports the number of exported records. Build and browser verification remain pending.
+
+### Phase 2AA — Hostel request consistency
+The Hostel workspace now cancels an earlier in-flight data load whenever a newer search, filter, page or refresh request starts. This prevents a slower response for an outdated query from replacing the latest allocation list, pagination totals or occupancy data. Aborted requests do not show misleading errors or clear the loading state for a newer request. The same cancellation is applied when the page effect is cleaned up. Build and browser verification remain pending.
+
+### Phase 2AB — Room-level resident details
+The Hostel Management Rooms view now provides a **View residents** action on occupied room cards. It retrieves active allocations directly from the hostel allocation API using the selected room ID, rather than relying on the current page of the main resident register. The detail list shows each resident's name, admission number, class/section, bed number and allocation start date. Empty rooms cannot open an empty resident view. Build and browser verification remain pending.
+
+### Phase 2AC — Hostel bed availability
+The room-level resident view now includes a bed-by-bed availability grid. Every bed up to the room's configured capacity is shown as occupied or vacant; occupied slots display the resident name and admission number. A legend summarizes occupied and vacant counts, followed by the resident details list. The view works for completely empty rooms as well as partially or fully occupied rooms. Build and browser verification remain pending.
+
+### Phase 2AD — Vacant-bed selection
+Hostel allocation and resident transfer forms now retrieve the selected room's active allocations and offer only currently vacant bed numbers. The first vacant bed is preselected when available; the bed selector remains disabled while availability is loading or if the lookup fails. Submission also checks that the selected bed belongs to the confirmed vacant-bed list before sending the request, while server-side validation remains authoritative. Rapid room changes cancel stale availability lookups so an older response cannot overwrite the currently selected room. Build and browser verification remain pending.
+
+### Phase 2AE — Student allocation history
+The hostel allocation detail view now provides a complete per-student allocation history. It retrieves every page of allocation records for the selected student, then displays the records chronologically with hostel, room, bed, start/end dates, academic year, allocation number, current status and checkout reason where available. This makes room changes and transfer history easier to review without changing or deleting historical allocation records. Build and browser verification remain pending.
+
+### Phase 2AF — Hostel-wise printable resident register
+The Occupancy report now includes a hostel selector to load the selected hostel's complete current resident register. The register retrieves every page of active allocations (not just the currently visible page), sorts residents by room and bed, and includes student/admission details, class/section, room, bed, academic year, allocation number and start date. A dedicated print stylesheet formats the register for A4 landscape printing and browser Save as PDF while keeping the normal application UI out of the printed output. Build and browser verification remain pending.
+
+
+### Phase 2AG — Individual student hostel record
+The student allocation history view now includes a print-ready individual hostel record. It identifies the student by name, admission number, class/section and academic year; summarizes the current active hostel/room/bed assignment (or confirms there is no active allocation); and lists every allocation chronologically with hostel, room, bed, dates, academic year, allocation number, status and checkout reason. The **Print / Save PDF** action opens the browser print dialog with an A4 portrait layout containing only the individual record. The hostel UI state declaration was also corrected so the resident-register state is declared within the component. Build and browser verification remain pending.
+
+
+### Phase 2AH — Hostel allocation and checkout documents
+The allocation detail view now provides printable administrative documents:
+- **Print allocation confirmation** produces an A4 confirmation containing the student identity, allocation number, academic year, hostel, room, bed, start/end dates and recorded status, with signature spaces for the student/parent, hostel representative and authorized signatory.
+- **Print checkout clearance** is available only for checked-out allocation records. It includes the previous accommodation and checkout reason, plus a manual clearance checklist for room/bed inspection, key/property return, belongings and Accounts dues review. Signature spaces are provided for the student/parent, hostel representative, Accounts representative and authorized signatory.
+- Clearance checklist entries are intentionally left for staff to complete; the document does not claim that clearance has already occurred.
+- Both documents use a dedicated A4 portrait print layout and browser Print / Save as PDF. No additional PDF dependency is required. Build and browser verification remain pending.
+
+
+### Phase 2AI — Simplified Hostel Management
+The Hostel Management interface has been simplified to focus on essential school operations: hostel and room setup, bed capacity, student allocation, transfers, checkout, current resident lists and occupancy summaries. Removed advanced allocation-history timelines, individual hostel record printing, allocation/checkout clearance documents, printable resident registers, CSV export and bed-by-bed visual grids. The standard allocation list and room resident list remain available. No build or browser verification has been run.
+
+
+### Phase 2AJ — Session revocation after account security changes
+User accounts now carry a session version included in Auth.js JWTs and sessions. Server-side permission and role guards compare the signed-in session version with the current database value before allowing protected API access. The version is incremented after password changes, administrator password resets, role changes, permission changes and account activation/deactivation changes, invalidating previously issued sessions for those accounts. The password-change endpoint also checks the session version so a revoked session cannot bypass the guard through that route. Existing accounts default to session version 0 and do not require a manual migration. Build and browser verification remain pending.
+
+
+### Phase 2AK — HTTP security headers
+The Next.js application now sends baseline browser security headers on all routes: HTTPS Strict-Transport-Security, frame denial, MIME sniffing protection, a strict referrer policy, disabled camera/microphone/geolocation permissions and DNS prefetch control. API responses additionally receive private no-store cache directives so authenticated school data is not stored by shared or browser HTTP caches. A Content Security Policy has not been added yet because the current Next.js UI still needs a compatibility review for inline scripts/styles before enforcing one. Build and browser verification remain pending.
+
+
+### Phase 2AL — Safer student search input
+Student directory search now escapes regular-expression metacharacters before building its case-insensitive MongoDB search conditions. User-entered search text is therefore treated as literal text, not executable regular-expression syntax, reducing the risk of expensive or unexpectedly broad regex queries. The existing 80-character search limit remains in place. Build and browser verification remain pending.
+
+
+### Phase 2AM — Safer admissions, staff and notice search
+Admissions, staff and notice directory search now escapes regular-expression metacharacters before querying MongoDB. Search input is interpreted literally, not as user-supplied regex syntax. Existing search length limits remain in place. Build and browser verification remain pending.
+
+
+### Phase 2AN — Safer user and certificate search
+User-account and certificate-register search now escape regular-expression metacharacters before querying MongoDB, treating search text as literal input. Existing search length limits remain in place. Build and browser verification remain pending.
+
+
+### Phase 2AO — API access-control review
+Reviewed the application API route handlers for authentication and permission enforcement. Data and management endpoints use the shared `requirePermission` or `requireRole` guards, which reload the active user from MongoDB and validate the session version before allowing access. The Auth.js handler is intentionally public for sign-in/session flows; the health endpoint is intentionally public and returns only service/database availability; scheduled notice publication is protected by the configured `CRON_SECRET` bearer token with timing-safe comparison and requires a configured system audit actor. Student-document file upload/download and certificate PDF generation are permission-protected. No additional unauthenticated business-data endpoint was identified in this review. Build, runtime and penetration testing remain pending.
+
+
+### Phase 2AP — Role-based page access and navigation
+The edge-compatible Auth.js authorization callback now maps workspace routes to their module permissions and redirects users without access to the dashboard. The workspace sidebar also hides modules the signed-in role cannot access, including the dashboard permission. Users without page access are sent to a standalone access-denied page. Both use the same role defaults and per-user permission overrides as the API permission model. API endpoints continue to enforce permissions independently on every request; page-level checks are an additional layer, not a replacement. Build and runtime verification remain pending.
+
+
+### Phase 2AQ — Hostel record integrity checks
+Hostel settings now prevent changing a hostel from a resident-compatible category to a conflicting boys/girls category while active residents remain assigned. Transfer and checkout endpoints reject effective/end dates earlier than the current allocation start date. Existing unique active-student and active-bed indexes remain the final protection against duplicate active allocations. Build and database-concurrency verification remain pending.
+
+
+### Phase 2AR — Maintenance-mode API enforcement
+Maintenance mode is now enforced centrally by the shared server-side permission and role guards. When enabled, non-administrator users receive HTTP 503 responses from protected school-data APIs, while active school administrators retain access to manage settings and turn maintenance mode off. The setting remains off by default. Sign-in, health checks and the forced password-change endpoint remain available. The maintenance message field is still a configurable display value; the API currently returns a standard maintenance notice. This is API-level enforcement, not a full-screen maintenance page. Build and runtime verification remain pending.
+
+
+### Phase 2AS — Atomic login lockout counters
+Failed-login counters and the temporary 15-minute account lockout are now updated through an atomic MongoDB update pipeline. This avoids concurrent failed sign-in requests overwriting one another's counters and bypassing the five-attempt threshold. Successful sign-ins reset the counter and lock timestamp with a targeted update instead of saving a stale user document. Build and live concurrency verification remain pending.
+
+
+## UI redesign
+
+A unified visual refresh is applied through `app/redesign.css`, imported by the root layout. It establishes shared colors, typography, spacing, surfaces, form controls, tables, navigation, responsive behavior, and common page styling across the dashboard, admissions, students, fees, staff, examinations, notices, certificates, hostel, reports, settings, users, and login. Existing routes, API contracts, authentication, permissions, and business workflows are intentionally preserved. The redesign is being delivered in stages and requires local visual regression testing at desktop and mobile widths before release.

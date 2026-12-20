@@ -1,0 +1,42 @@
+name: Development validation
+
+on:
+  push:
+    branches:
+      - development
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Install, lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AUTH_SECRET: school-erp-ci-validation-secret-not-for-production
+      AUTH_URL: http://localhost:3000
+      MONGODB_URI: mongodb://127.0.0.1:27017/school_erp_ci
+      CRON_SECRET: school-erp-ci-cron-placeholder
+      SYSTEM_AUDIT_ACTOR_ID: 000000000000000000000000
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run production build
+        run: npm run build

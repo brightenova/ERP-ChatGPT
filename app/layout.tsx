@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./redesign.css";
 import WorkspaceShell from "@/components/WorkspaceShell";
 import Providers from "@/components/Providers";
 

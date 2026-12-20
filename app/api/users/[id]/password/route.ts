@@ -22,7 +22,7 @@ export async function POST(request: NextRequest, context: Context) {
     await connectToDatabase();
     const user = await User.findById(id).select("_id email");
     if (!user) return NextResponse.json({ error: "User not found." }, { status: 404 });
-    user.set({ passwordHash: await bcrypt.hash(parsed.data.password, 12), mustChangePassword: true });
+    user.set({ passwordHash: await bcrypt.hash(parsed.data.password, 12), mustChangePassword: true, sessionVersion: (user.sessionVersion ?? 0) + 1 });
     await user.save();
     await writeAuditLog({ action: "user_password_reset", module: "users", recordId: id, metadata: { initiatedBy: actor.id } });
     return NextResponse.json({ message: "Password reset successfully. The user must change it after signing in." });

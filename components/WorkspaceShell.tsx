@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import {
   LayoutDashboard, Users, UserRoundPlus, GraduationCap, Wallet,
   BriefcaseBusiness, Megaphone, ChartNoAxesCombined, FileBadge,
   Building2, ShieldCheck, Settings, Search, Bell, ChevronDown,
-  ArrowUpRight, Menu, PanelLeftClose, PanelLeftOpen, X
+  ArrowUpRight, Menu, PanelLeftClose, PanelLeftOpen, X, LogOut
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
+import { ROLE_DEFAULTS, type ModuleKey, type Role } from "@/lib/access-control";
 
 type NavigationItem = { label: string; href: string; Icon: LucideIcon };
 type NavigationGroup = { label: string; items: NavigationItem[] };
@@ -49,7 +50,15 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   // Authentication pages use a focused layout without workspace navigation.
   if (pathname === "/login") return <>{children}</>;
 
-  const current = groups.flatMap(group => group.items).find(item => item.href === pathname);
+  const role = session?.user?.role as Role | undefined;
+  const permissions = session?.user?.permissions;
+  const allowedItems = groups.flatMap(group => group.items).filter(item => {
+    const moduleByPath: Record<string, ModuleKey> = { "/": "dashboard", "/students": "students", "/admissions": "admissions", "/examinations": "examinations", "/fees": "fees", "/staff": "staff", "/notices": "notices", "/reports": "reports", "/certificates": "certificates", "/hostel": "hostel", "/users": "users", "/settings": "settings" };
+    const module = moduleByPath[item.href];
+    return role === "school_admin" || (role ? (permissions?.[module] ?? ROLE_DEFAULTS[role]?.[module] ?? false) : false);
+  });
+  const visibleGroups = groups.map(group => ({ ...group, items: group.items.filter(item => allowedItems.includes(item)) })).filter(group => group.items.length > 0);
+  const current = allowedItems.find(item => item.href === pathname);
   const title = current?.label ?? "Workspace";
 
   return (
@@ -60,7 +69,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
           <div><b>Brighton<span> Academy</span></b><small>SCHOOL ERP</small></div>
         </Link><button type="button" className="sidebar-collapse-button" onClick={toggleSidebar} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>{collapsed ? <PanelLeftOpen size={17}/> : <PanelLeftClose size={17}/>}</button></div>
         <div className="school-switch"><div className="school-avatar">BA</div><div><b>Brighton Academy</b><small>Academic year 2025–26</small></div><ChevronDown size={15}/></div>
-        {groups.map(group => (
+        {visibleGroups.map(group => (
           <div className="navgroup" key={group.label}>
             <p>{group.label}</p>
             {group.items.map(({ label, href, Icon }) => (
@@ -72,14 +81,14 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
         ))}
         <div className="sidebar-bottom">
           <div className="helpbox"><div className="helpicon">✦</div><b>Need a hand?</b><p>Explore the quick-start guide to get familiar with your workspace.</p><button type="button">Open help center <ArrowUpRight size={14}/></button></div>
-          <div className="profile"><div className="avatar">{initials}</div><div><b>{userName}</b><small>{userRole}</small></div></div>
+          <div className="profile"><div className="avatar">{initials}</div><div><b>{userName}</b><small>{userRole}</small></div><button type="button" onClick={() => signOut({ callbackUrl: "/login" })} aria-label="Log out" title="Log out" className="profile-logout"><LogOut size={16}/><span>Logout</span></button></div>
         </div>
       </aside>
       {mobileOpen && <button type="button" className="sidebar-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)}/>}
       <main className="workspace-main">
         <header className="topbar workspace-topbar">
           <div className="crumb"><button type="button" className="mobile-menu-button" onClick={() => setMobileOpen(value => !value)} aria-label={mobileOpen ? "Close navigation" : "Open navigation"}>{mobileOpen ? <X size={19}/> : <Menu size={19}/>}</button><span>Workspace</span><b>/</b><strong>{title}</strong></div>
-          <div className="topactions"><div className="search"><Search size={16}/><input aria-label="Search" placeholder="Search anything..." /></div><button className="iconbutton" aria-label="Notifications"><Bell size={18}/></button><div className="avatar small">{initials}</div></div>
+          <div className="topactions"><div className="search"><Search size={16}/><input aria-label="Search" placeholder="Search anything..." /></div><button className="iconbutton" aria-label="Notifications"><Bell size={18}/></button><div className="avatar small">{initials}</div><button type="button" onClick={() => signOut({ callbackUrl: "/login" })} aria-label="Log out" title="Log out" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 10px", border: "1px solid var(--border, #e5e7eb)", borderRadius: 8, background: "transparent", cursor: "pointer", whiteSpace: "nowrap" }}><LogOut size={16}/><span>Logout</span></button></div>
         </header>
         <div className={"workspace-content " + (pathname === "/" ? "dashboard-workspace-content" : "")}>{children}</div>
       </main>

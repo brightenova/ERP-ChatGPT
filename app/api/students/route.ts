@@ -36,12 +36,15 @@ export async function GET(request: NextRequest) {
     const pageSize = Math.max(1, Math.min(100, Number(params.get("pageSize") || 20)));
     const filter: Record<string, unknown> = {};
     const search = params.get("search")?.trim();
-    if (search) filter.$or = [
-      { name: { $regex: search.slice(0, 80), $options: "i" } },
-      { admissionNumber: { $regex: search.slice(0, 80), $options: "i" } },
-      { guardianPhone: { $regex: search.slice(0, 80), $options: "i" } },
-      { guardianName: { $regex: search.slice(0, 80), $options: "i" } },
-    ];
+    if (search) {
+      const escapedSearch = search.slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [
+        { name: { $regex: escapedSearch, $options: "i" } },
+        { admissionNumber: { $regex: escapedSearch, $options: "i" } },
+        { guardianPhone: { $regex: escapedSearch, $options: "i" } },
+        { guardianName: { $regex: escapedSearch, $options: "i" } },
+      ];
+    }
     for (const key of ["classId", "academicYearId"] as const) {
       const value = params.get(key);
       if (value) {

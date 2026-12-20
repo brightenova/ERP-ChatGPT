@@ -31,11 +31,14 @@ export async function GET(request: NextRequest) {
     const pageSize = Math.max(1, Math.min(100, Number(params.get("pageSize") || 20)));
     const filter: Record<string, unknown> = {};
     const search = params.get("search")?.trim().slice(0, 80);
-    if (search) filter.$or = [
-      { title: { $regex: search, $options: "i" } },
-      { noticeNumber: { $regex: search, $options: "i" } },
-      { body: { $regex: search, $options: "i" } },
-    ];
+    if (search) {
+      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [
+        { title: { $regex: escapedSearch, $options: "i" } },
+        { noticeNumber: { $regex: escapedSearch, $options: "i" } },
+        { body: { $regex: escapedSearch, $options: "i" } },
+      ];
+    }
     const category = params.get("category");
     if (category) {
       if (!["general", "events", "fees", "examinations", "staff", "admissions", "hostel"].includes(category)) return NextResponse.json({ error: "Invalid notice category." }, { status: 400 });
