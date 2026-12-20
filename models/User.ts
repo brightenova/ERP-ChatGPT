@@ -9,6 +9,8 @@ const userSchema = new Schema({
   isActive: { type: Boolean, default: true, index: true },
   mustChangePassword: { type: Boolean, default: true },
   lastLoginAt: { type: Date, default: null },
+  failedLoginAttempts: { type: Number, default: 0, min: 0 },
+  lockedUntil: { type: Date, default: null },
 }, { timestamps: true, versionKey: false });
 export type UserDocument = InferSchemaType<typeof userSchema>;
 const User = (mongoose.models.User as Model<UserDocument>) || mongoose.model<UserDocument>("User", userSchema);
