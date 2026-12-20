@@ -57,6 +57,9 @@ export async function PATCH(request: NextRequest, context: Context) {
     const update: Record<string, unknown> = { ...parsed.data };
     if (parsed.data.email) update.email = parsed.data.email.toLowerCase();
     if (parsed.data.permissions) update.permissions = new Map(Object.entries(parsed.data.permissions));
+    if (parsed.data.role !== undefined || parsed.data.permissions !== undefined || parsed.data.isActive !== undefined) {
+      update.sessionVersion = (current.sessionVersion ?? 0) + 1;
+    }
     const user = await User.findByIdAndUpdate(id, { $set: update }, { new: true, runValidators: true })
       .select("name email role permissions isActive mustChangePassword lastLoginAt").lean();
     await writeAuditLog({
