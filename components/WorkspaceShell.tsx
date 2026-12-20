@@ -9,19 +9,23 @@ import {
   ArrowUpRight, Menu
 } from "lucide-react";
 import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 
-const groups = [
-  { label: "OVERVIEW", items: [["Dashboard", "/", LayoutDashboard], ["Students", "/students", Users], ["Admissions", "/admissions", UserRoundPlus], ["Examinations", "/examinations", GraduationCap], ["Fees & payments", "/fees", Wallet]] },
-  { label: "SCHOOL", items: [["Staff", "/staff", BriefcaseBusiness], ["Notices", "/notices", Megaphone], ["Reports", "/reports", ChartNoAxesCombined], ["Certificates", "/certificates", FileBadge], ["Hostel", "/hostel", Building2]] },
-  { label: "ADMINISTRATION", items: [["Users & permissions", "/users", ShieldCheck], ["Settings", "/settings", Settings]] }
-] as const;
+type NavigationItem = { label: string; href: string; Icon: LucideIcon };
+type NavigationGroup = { label: string; items: NavigationItem[] };
+
+const groups: NavigationGroup[] = [
+  { label: "OVERVIEW", items: [{ label: "Dashboard", href: "/", Icon: LayoutDashboard }, { label: "Students", href: "/students", Icon: Users }, { label: "Admissions", href: "/admissions", Icon: UserRoundPlus }, { label: "Examinations", href: "/examinations", Icon: GraduationCap }, { label: "Fees & payments", href: "/fees", Icon: Wallet }] },
+  { label: "SCHOOL", items: [{ label: "Staff", href: "/staff", Icon: BriefcaseBusiness }, { label: "Notices", href: "/notices", Icon: Megaphone }, { label: "Reports", href: "/reports", Icon: ChartNoAxesCombined }, { label: "Certificates", href: "/certificates", Icon: FileBadge }, { label: "Hostel", href: "/hostel", Icon: Building2 }] },
+  { label: "ADMINISTRATION", items: [{ label: "Users & permissions", href: "/users", Icon: ShieldCheck }, { label: "Settings", href: "/settings", Icon: Settings }] }
+];
 
 export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   // The dashboard already has its own original layout; keep it unchanged.
   if (pathname === "/") return <>{children}</>;
 
-  const current = groups.flatMap(group => group.items).find(item => item[1] === pathname);
+  const current = groups.flatMap(group => group.items).find(item => item.href === pathname);
   const title = current?.[0] ?? "Workspace";
 
   return (
@@ -35,7 +39,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
         {groups.map(group => (
           <div className="navgroup" key={group.label}>
             <p>{group.label}</p>
-            {group.items.map(([label, href, Icon]) => (
+            {group.items.map(({ label, href, Icon }) => (
               <Link key={href} href={href} className={"navitem " + (pathname === href ? "selected" : "")} aria-current={pathname === href ? "page" : undefined}>
                 <Icon size={18}/><span>{label}</span>
               </Link>
