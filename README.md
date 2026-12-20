@@ -376,3 +376,7 @@ The Next.js application now sends baseline browser security headers on all route
 
 ### Phase 2AL — Safer student search input
 Student directory search now escapes regular-expression metacharacters before building its case-insensitive MongoDB search conditions. User-entered search text is therefore treated as literal text, not executable regular-expression syntax, reducing the risk of expensive or unexpectedly broad regex queries. The existing 80-character search limit remains in place. Build and browser verification remain pending.
+
+
+### Phase 2AM — Safer admissions, staff and notice search
+Admissions, staff and notice directory search now escapes regular-expression metacharacters before querying MongoDB. Search input is interpreted literally, not as user-supplied regex syntax. Existing search length limits remain in place. Build and browser verification remain pending.
