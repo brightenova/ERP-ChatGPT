@@ -333,3 +333,6 @@ CSV export now fetches every page matching the current search, status and hostel
 
 ### Phase 2AA — Hostel request consistency
 The Hostel workspace now cancels an earlier in-flight data load whenever a newer search, filter, page or refresh request starts. This prevents a slower response for an outdated query from replacing the latest allocation list, pagination totals or occupancy data. Aborted requests do not show misleading errors or clear the loading state for a newer request. The same cancellation is applied when the page effect is cleaned up. Build and browser verification remain pending.
+
+### Phase 2AB — Room-level resident details
+The Hostel Management Rooms view now provides a **View residents** action on occupied room cards. It retrieves active allocations directly from the hostel allocation API using the selected room ID, rather than relying on the current page of the main resident register. The detail list shows each resident's name, admission number, class/section, bed number and allocation start date. Empty rooms cannot open an empty resident view. Build and browser verification remain pending.
