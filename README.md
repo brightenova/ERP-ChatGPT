@@ -364,3 +364,7 @@ The allocation detail view now provides printable administrative documents:
 
 ### Phase 2AI — Simplified Hostel Management
 The Hostel Management interface has been simplified to focus on essential school operations: hostel and room setup, bed capacity, student allocation, transfers, checkout, current resident lists and occupancy summaries. Removed advanced allocation-history timelines, individual hostel record printing, allocation/checkout clearance documents, printable resident registers, CSV export and bed-by-bed visual grids. The standard allocation list and room resident list remain available. No build or browser verification has been run.
+
+
+### Phase 2AJ — Session revocation after account security changes
+User accounts now carry a session version included in Auth.js JWTs and sessions. Server-side permission and role guards compare the signed-in session version with the current database value before allowing protected API access. The version is incremented after password changes, administrator password resets, role changes, permission changes and account activation/deactivation changes, invalidating previously issued sessions for those accounts. The password-change endpoint also checks the session version so a revoked session cannot bypass the guard through that route. Existing accounts default to session version 0 and do not require a manual migration. Build and browser verification remain pending.
