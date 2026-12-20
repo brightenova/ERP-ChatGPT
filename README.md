@@ -396,3 +396,7 @@ The edge-compatible Auth.js authorization callback now maps workspace routes to 
 
 ### Phase 2AQ — Hostel record integrity checks
 Hostel settings now prevent changing a hostel from a resident-compatible category to a conflicting boys/girls category while active residents remain assigned. Transfer and checkout endpoints reject effective/end dates earlier than the current allocation start date. Existing unique active-student and active-bed indexes remain the final protection against duplicate active allocations. Build and database-concurrency verification remain pending.
+
+
+### Phase 2AR — Maintenance-mode API enforcement
+Maintenance mode is now enforced centrally by the shared server-side permission and role guards. When enabled, non-administrator users receive HTTP 503 responses from protected school-data APIs, while active school administrators retain access to manage settings and turn maintenance mode off. The setting remains off by default. Sign-in, health checks and the forced password-change endpoint remain available. The maintenance message field is still a configurable display value; the API currently returns a standard maintenance notice. This is API-level enforcement, not a full-screen maintenance page. Build and runtime verification remain pending.
