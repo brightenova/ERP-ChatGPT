@@ -339,3 +339,6 @@ The Hostel Management Rooms view now provides a **View residents** action on occ
 
 ### Phase 2AC — Hostel bed availability
 The room-level resident view now includes a bed-by-bed availability grid. Every bed up to the room's configured capacity is shown as occupied or vacant; occupied slots display the resident name and admission number. A legend summarizes occupied and vacant counts, followed by the resident details list. The view works for completely empty rooms as well as partially or fully occupied rooms. Build and browser verification remain pending.
+
+### Phase 2AD — Vacant-bed selection
+Hostel allocation and resident transfer forms now retrieve the selected room's active allocations and offer only currently vacant bed numbers. The first vacant bed is preselected when available; the bed selector remains disabled while availability is loading or if the lookup fails. Submission also checks that the selected bed belongs to the confirmed vacant-bed list before sending the request, while server-side validation remains authoritative. Rapid room changes cancel stale availability lookups so an older response cannot overwrite the currently selected room. Build and browser verification remain pending.
