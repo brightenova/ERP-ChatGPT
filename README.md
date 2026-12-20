@@ -360,3 +360,7 @@ The allocation detail view now provides printable administrative documents:
 - **Print checkout clearance** is available only for checked-out allocation records. It includes the previous accommodation and checkout reason, plus a manual clearance checklist for room/bed inspection, key/property return, belongings and Accounts dues review. Signature spaces are provided for the student/parent, hostel representative, Accounts representative and authorized signatory.
 - Clearance checklist entries are intentionally left for staff to complete; the document does not claim that clearance has already occurred.
 - Both documents use a dedicated A4 portrait print layout and browser Print / Save as PDF. No additional PDF dependency is required. Build and browser verification remain pending.
+
+
+### Phase 2AI — Simplified Hostel Management
+The Hostel Management interface has been simplified to focus on essential school operations: hostel and room setup, bed capacity, student allocation, transfers, checkout, current resident lists and occupancy summaries. Removed advanced allocation-history timelines, individual hostel record printing, allocation/checkout clearance documents, printable resident registers, CSV export and bed-by-bed visual grids. The standard allocation list and room resident list remain available. No build or browser verification has been run.
