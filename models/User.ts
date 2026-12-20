@@ -8,6 +8,7 @@ const userSchema = new Schema({
   permissions: { type: Map, of: Boolean, default: () => new Map() },
   isActive: { type: Boolean, default: true, index: true },
   mustChangePassword: { type: Boolean, default: true },
+  sessionVersion: { type: Number, default: 0, min: 0 },
   lastLoginAt: { type: Date, default: null },
   failedLoginAttempts: { type: Number, default: 0, min: 0 },
   lockedUntil: { type: Date, default: null },
