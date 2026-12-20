@@ -51,3 +51,25 @@
  .hostel-print-student-record tr{break-inside:avoid}
  .hostel-print-student-record footer{text-align:right;font-size:9px;margin-top:14px}
 }
+
+.hostel-print-document{display:none}
+@media print{
+ @page{size:A4 portrait;margin:15mm}
+ body *{visibility:hidden!important}
+ .hostel-print-document[data-active="true"],.hostel-print-document[data-active="true"] *{visibility:visible!important}
+ .hostel-print-document[data-active="true"]{display:block!important;position:absolute;left:0;top:0;width:100%;color:#111;background:#fff;font-family:Arial,sans-serif}
+ .hostel-print-document header{text-align:center;border-bottom:2px solid #333;padding-bottom:14px;margin-bottom:20px}
+ .hostel-print-document header h1{font-size:20px;margin:0 0 9px;text-transform:uppercase}
+ .hostel-print-document header h2{font-size:17px;margin:0 0 6px}
+ .hostel-print-document header p{font-size:10px;margin:0;color:#444}
+ .hostel-print-document section{margin:16px 0}
+ .hostel-print-document h3{font-size:12px;margin:12px 0 8px}
+ .hostel-print-document table{width:100%;border-collapse:collapse;font-size:10px}
+ .hostel-print-document th,.hostel-print-document td{border:1px solid #777;padding:8px 7px;text-align:left;vertical-align:top}
+ .hostel-print-document th{background:#eef1f5!important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .hostel-print-document .hostel-print-note{font-size:10px;line-height:1.6;margin:20px 0}
+ .hostel-print-signatures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:70px}
+ .hostel-print-signatures span{border-top:1px solid #333;padding-top:7px;font-size:9px;text-align:center;min-height:24px}
+ .hostel-print-document footer{text-align:right;font-size:9px;margin-top:28px}
+ .hostel-clearance-checklist td{height:34px}
+}
