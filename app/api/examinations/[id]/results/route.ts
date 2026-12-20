@@ -57,10 +57,11 @@ export async function POST(request:NextRequest,context:Context){
    const totalMaximum=marks.reduce((sum,m)=>sum+m.maxMarks,0);
    const percentage=Number((totalObtained/totalMaximum*100).toFixed(2));
    const grade=exam.gradingScale.find(g=>percentage>=g.minPercentage && percentage<=g.maxPercentage)?.grade || "N/A";
+   const result: "pass" | "fail" = marks.every(m=>m.isPassed) ? "pass" : "fail";
    ops.push({updateOne:{filter:{examinationId:exam._id,studentId:student._id},update:{$set:{
     examinationId:exam._id,studentId:student._id,studentName:student.name,admissionNumber:student.admissionNumber,rollNumber:student.rollNumber,
     classId:student.classId,className:student.className,section:student.section,academicYearId:student.academicYearId,
-    subjectMarks:marks,totalObtained,totalMaximum,percentage,grade,result:marks.every(m=>m.isPassed)?"pass":"fail",
+    subjectMarks:marks,totalObtained,totalMaximum,percentage,grade,result,
    }},upsert:true}});
   }
   if(ops.length) await ExamResult.bulkWrite(ops);
