@@ -27,7 +27,6 @@ const feeInvoiceSchema = new Schema({
 }, { timestamps: true, versionKey: false });
 
 feeInvoiceSchema.index({ studentId: 1, feeStructureId: 1 }, { unique: true });
-feeInvoiceSchema.index({ invoiceNumber: 1 });
 export type FeeInvoiceDocument = InferSchemaType<typeof feeInvoiceSchema>;
 const FeeInvoice = (mongoose.models.FeeInvoice as Model<FeeInvoiceDocument>) || mongoose.model<FeeInvoiceDocument>("FeeInvoice", feeInvoiceSchema);
 export default FeeInvoice;
