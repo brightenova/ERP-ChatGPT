@@ -368,3 +368,7 @@ The Hostel Management interface has been simplified to focus on essential school
 
 ### Phase 2AJ — Session revocation after account security changes
 User accounts now carry a session version included in Auth.js JWTs and sessions. Server-side permission and role guards compare the signed-in session version with the current database value before allowing protected API access. The version is incremented after password changes, administrator password resets, role changes, permission changes and account activation/deactivation changes, invalidating previously issued sessions for those accounts. The password-change endpoint also checks the session version so a revoked session cannot bypass the guard through that route. Existing accounts default to session version 0 and do not require a manual migration. Build and browser verification remain pending.
+
+
+### Phase 2AK — HTTP security headers
+The Next.js application now sends baseline browser security headers on all routes: HTTPS Strict-Transport-Security, frame denial, MIME sniffing protection, a strict referrer policy, disabled camera/microphone/geolocation permissions and DNS prefetch control. API responses additionally receive private no-store cache directives so authenticated school data is not stored by shared or browser HTTP caches. A Content Security Policy has not been added yet because the current Next.js UI still needs a compatibility review for inline scripts/styles before enforcing one. Build and browser verification remain pending.
