@@ -64,3 +64,11 @@
 .workspace-topbar .topactions{min-width:0;flex-shrink:0}
 .workspace-topbar .topactions [aria-label="Log out"]{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;flex-shrink:0;visibility:visible!important;opacity:1!important}
 @media(max-width:760px){.workspace-topbar .search{display:none}.workspace-topbar .topactions{gap:8px}.workspace-topbar .topactions [aria-label="Log out"]{padding:8px!important}}
+
+
+/* Make logout explicit and visible beside the signed-in account in the sidebar. */
+.workspace-sidebar .profile{gap:8px}
+.workspace-sidebar .profile>div:nth-child(2){flex:1;min-width:0}
+.workspace-sidebar .profile-logout{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;border:1px solid #e5e9f0;border-radius:7px;background:#fff;color:#657186;padding:7px 8px;font-size:10px;font-weight:600;white-space:nowrap}
+.workspace-sidebar .profile-logout:hover{background:#f7f8fb;color:#465be2;border-color:#d9def8}
+@media(max-width:760px){.workspace-sidebar .profile-logout{display:inline-flex!important}}
