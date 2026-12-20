@@ -404,3 +404,8 @@ Maintenance mode is now enforced centrally by the shared server-side permission 
 
 ### Phase 2AS — Atomic login lockout counters
 Failed-login counters and the temporary 15-minute account lockout are now updated through an atomic MongoDB update pipeline. This avoids concurrent failed sign-in requests overwriting one another's counters and bypassing the five-attempt threshold. Successful sign-ins reset the counter and lock timestamp with a targeted update instead of saving a stale user document. Build and live concurrency verification remain pending.
+
+
+## UI redesign
+
+A unified visual refresh is applied through `app/redesign.css`, imported by the root layout. It establishes shared colors, typography, spacing, surfaces, form controls, tables, navigation, responsive behavior, and common page styling across the dashboard, admissions, students, fees, staff, examinations, notices, certificates, hostel, reports, settings, users, and login. Existing routes, API contracts, authentication, permissions, and business workflows are intentionally preserved. The redesign is being delivered in stages and requires local visual regression testing at desktop and mobile widths before release.
