@@ -30,3 +30,24 @@
 .hostel-register-tools{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid #edf0f4;margin-bottom:14px}.hostel-register-tools>div{display:grid;gap:6px;min-width:220px;flex:1}.hostel-register-tools label{font-size:9px;font-weight:800;letter-spacing:.7px;color:#77869a}.hostel-register-tools select{height:39px;border:1px solid #e1e7ef;border-radius:8px;padding:0 11px;background:#fff;color:#344257;font:500 12px 'DM Sans',sans-serif}.hostel-register-status{display:flex;justify-content:space-between;gap:12px;padding:2px 0 14px;color:#7d8a9b;font-size:10px}.hostel-register-status b{color:#344257}.hostel-print-register{display:none}
 @media print{ @page{size:A4 landscape;margin:12mm}body *{visibility:hidden!important}.hostel-print-register,.hostel-print-register *{visibility:visible!important}.hostel-print-register{display:block!important;position:absolute;left:0;top:0;width:100%;color:#111;font-family:Arial,sans-serif}.hostel-print-register header{text-align:center;margin-bottom:18px}.hostel-print-register header h1{font-size:20px;margin:0 0 5px}.hostel-print-register header h2{font-size:15px;margin:0 0 5px}.hostel-print-register header p{font-size:10px;margin:0;color:#555}.hostel-print-register table{width:100%;border-collapse:collapse;font-size:9px}.hostel-print-register th,.hostel-print-register td{border:1px solid #777;padding:6px 5px;text-align:left;vertical-align:top}.hostel-print-register th{background:#eef1f5!important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hostel-print-register tr{break-inside:avoid}.hostel-print-register footer{text-align:right;font-size:10px;font-weight:700;margin-top:12px}}
 @media(max-width:600px){.hostel-register-tools>div{min-width:100%}.hostel-register-tools>button{flex:1}.hostel-register-status{flex-direction:column}}
+
+
+.hostel-print-student-record{display:none}
+@media print{
+ @page{size:A4 portrait;margin:14mm}
+ body *{visibility:hidden!important}
+ .hostel-print-register,.hostel-print-register *,.hostel-print-student-record,.hostel-print-student-record *{visibility:visible!important}
+ .hostel-print-student-record{display:block!important;position:absolute;left:0;top:0;width:100%;color:#111;background:#fff;font-family:Arial,sans-serif}
+ .hostel-print-student-record header{text-align:center;margin-bottom:20px;border-bottom:2px solid #333;padding-bottom:12px}
+ .hostel-print-student-record header h1{font-size:20px;margin:0 0 8px;text-transform:uppercase}
+ .hostel-print-student-record header h2{font-size:17px;margin:0 0 6px}
+ .hostel-print-student-record header p{font-size:10px;margin:0;color:#444}
+ .hostel-print-student-record section{margin:14px 0 20px;padding:10px;border:1px solid #777;font-size:11px}
+ .hostel-print-student-record section h3,.hostel-print-student-record>h3{font-size:12px;margin:0 0 8px}
+ .hostel-print-student-record section p{margin:0;line-height:1.5}
+ .hostel-print-student-record table{width:100%;border-collapse:collapse;font-size:8px}
+ .hostel-print-student-record th,.hostel-print-student-record td{border:1px solid #777;padding:5px 4px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+ .hostel-print-student-record th{background:#eef1f5!important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .hostel-print-student-record tr{break-inside:avoid}
+ .hostel-print-student-record footer{text-align:right;font-size:9px;margin-top:14px}
+}
