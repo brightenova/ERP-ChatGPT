@@ -25,7 +25,7 @@ function formatDate(value: Date | string) {
 }
 
 function renderTemplate(template: string, values: Record<string, string>) {
-  return template.replace(/\\{\\{\\s*([a-zA-Z]+)\\s*\\}\\}/g, (_match, key: string) => values[key] ?? "");
+  return template.replace(/\{\{\s*([a-zA-Z]+)\s*\}\}/g, (_match, key: string) => values[key] ?? "");
 }
 
 function isPublicIp(address: string) {
