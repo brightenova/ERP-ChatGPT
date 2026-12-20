@@ -104,7 +104,7 @@ function makePdf(draw: (doc: PDFKit.PDFDocument, fonts: { regular: string; bold:
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
       size: "A4",
-      margin: { top: 54, bottom: 54, left: 58, right: 58 },
+      margins: { top: 54, bottom: 54, left: 58, right: 58 },
       info: { Title: "School Certificate", Author: "School ERP" },
       compress: true,
     });
