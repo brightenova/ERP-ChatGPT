@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { connectToDatabase } from "@/lib/db";
-import { requirePermission } from "@/lib/permissions";
+import { requirePermission, requireRole } from "@/lib/permissions";
 import { apiError } from "@/lib/api-response";
 import { writeAuditLog } from "@/lib/audit";
 import AcademicYear from "@/models/AcademicYear";
@@ -16,7 +16,7 @@ const yearSchema = z.object({
 
 export async function GET() {
   try {
-    await requirePermission("students");
+    await requireRole(["school_admin", "principal", "accountant", "teacher", "receptionist"]);
     await connectToDatabase();
     const academicYears = await AcademicYear.find().sort({ startDate: -1 }).lean();
     return NextResponse.json({ academicYears });
