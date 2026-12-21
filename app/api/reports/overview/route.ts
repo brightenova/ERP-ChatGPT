@@ -25,6 +25,8 @@ export async function GET(request: NextRequest) {
     const paymentFilter: Record<string, unknown> = {};
     const applicationFilter: Record<string, unknown> = {};
     const examFilter: Record<string, unknown> = { status: "published" };
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
     if (parsed.academicYearId) {
       studentFilter.academicYearId = parsed.academicYearId;
       invoiceFilter.academicYearId = parsed.academicYearId;
@@ -38,7 +40,7 @@ export async function GET(request: NextRequest) {
     const [students, applications, invoices, payments, resultStats, staff] = await Promise.all([
       Student.countDocuments(studentFilter),
       AdmissionApplication.countDocuments(applicationFilter),
-      FeeInvoice.aggregate([{ $match: invoiceFilter }, { $group: { _id: null, invoiced: { $sum: "$totalAmount" }, outstanding: { $sum: "$dueAmount" }, overdueCount: { $sum: { $cond: [{ $eq: ["$status", "overdue"] }, 1, 0] } } } }]),
+      FeeInvoice.aggregate([{ $match: invoiceFilter }, { $group: { _id: null, invoiced: { $sum: "$totalAmount" }, outstanding: { $sum: "$dueAmount" }, overdueCount: { $sum: { $cond: [{ $and: [{ $gt: ["$dueAmount", 0] }, { $lt: ["$dueDate", today] }] }, 1, 0] } } } }]),
       FeePayment.aggregate([{ $match: paymentFilter }, { $group: { _id: null, collected: { $sum: "$amount" }, count: { $sum: 1 } } }]),
       ExamResult.aggregate([
         { $match: { examinationId: { $in: publishedExams.map(exam => exam._id) } } },
