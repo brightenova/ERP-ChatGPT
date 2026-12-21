@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Check, KeyRound, LoaderCircle, Plus, Search, ShieldCheck, Users, X } from "lucide-react";
+import { ArrowUpRight, KeyRound, LoaderCircle, Plus, Search, ShieldCheck, Users, X } from "lucide-react";
 import "./users.css";
 
 type Role = "school_admin" | "principal" | "accountant" | "teacher" | "receptionist";
