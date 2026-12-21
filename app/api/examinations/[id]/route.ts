@@ -6,7 +6,7 @@ import { requirePermission } from "@/lib/permissions";
 import { apiError } from "@/lib/api-response";
 import { writeAuditLog } from "@/lib/audit";
 import Examination from "@/models/Examination";
-import ExamResult from "@/models/ExamResult";
+
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
