@@ -12,7 +12,7 @@ async function main() {
   if (invoices.length) {
     const structureIds = [...new Set(invoices.map(invoice => String(invoice.feeStructureId)))];
     const structures = await FeeStructure.find({ _id: { $in: structureIds } }).select("_id frequency").lean();
-    const frequencyById = new Map(structures.map(structure => [String(structure._id), structure.frequency]));
+    const frequencyById = new Map<string, string>(structures.map(structure => [String(structure._id), String(structure.frequency)] as const));
     const operations = invoices.map(invoice => {
       const frequency = frequencyById.get(String(invoice.feeStructureId));
       const billingPeriod = frequency === "one_time" ? "one-time" : frequency === "annual" ? "annual" : `legacy-${invoice.invoiceNumber}`;
