@@ -6,7 +6,21 @@ import Providers from "@/components/Providers";
 
 export const metadata: Metadata = {
   title: "Brightenova · School ERP",
-  description: "A clear, modern workspace for school administration."
+  description: "A clear, modern workspace for school administration.",
+  robots: {
+    index: false,
+    follow: false,
+    noarchive: true,
+    nosnippet: true,
+    noimageindex: true,
+    googleBot: {
+      index: false,
+      follow: false,
+      noarchive: true,
+      nosnippet: true,
+      noimageindex: true,
+    },
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
