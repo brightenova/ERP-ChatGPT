@@ -1,4 +1,4 @@
-# School ERP — Brighton Academy
+# School ERP — Brightenova
 
 Single-school management workspace built with Next.js App Router, TypeScript, React and MongoDB.
 
