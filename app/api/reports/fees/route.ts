@@ -16,11 +16,14 @@ export async function GET(request: NextRequest) {
     await connectToDatabase();
     const invoiceMatch: Record<string, unknown> = {};
     const paymentMatch: Record<string, unknown> = {};
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
     if (parsed.academicYearId) invoiceMatch.academicYearId = parsed.academicYearId;
     if (parsed.dateFilter) { invoiceMatch.createdAt = parsed.dateFilter; paymentMatch.paidAt = parsed.dateFilter; }
+    const overdueExpression = { $and: [{ $gt: ["$dueAmount", 0] }, { $lt: ["$dueDate", today] }] };
     const [invoiceTotals, invoiceStatuses, collectionsByMethod, monthlyCollections] = await Promise.all([
-      FeeInvoice.aggregate([{ $match: invoiceMatch }, { $group: { _id: null, invoiceCount: { $sum: 1 }, invoiced: { $sum: "$totalAmount" }, paid: { $sum: "$paidAmount" }, outstanding: { $sum: "$dueAmount" }, overdue: { $sum: { $cond: [{ $eq: ["$status", "overdue"] }, 1, 0] } } } }]),
-      FeeInvoice.aggregate([{ $match: invoiceMatch }, { $group: { _id: "$status", count: { $sum: 1 }, dueAmount: { $sum: "$dueAmount" } } }, { $sort: { _id: 1 } }]),
+      FeeInvoice.aggregate([{ $match: invoiceMatch }, { $group: { _id: null, invoiceCount: { $sum: 1 }, invoiced: { $sum: "$totalAmount" }, paid: { $sum: "$paidAmount" }, outstanding: { $sum: "$dueAmount" }, overdue: { $sum: { $cond: [overdueExpression, 1, 0] } } } }]),
+      FeeInvoice.aggregate([{ $match: invoiceMatch }, { $set: { calculatedStatus: { $cond: [overdueExpression, "overdue", "$status"] } } }, { $group: { _id: "$calculatedStatus", count: { $sum: 1 }, dueAmount: { $sum: "$dueAmount" } } }, { $sort: { _id: 1 } }]),
       FeePayment.aggregate([{ $match: paymentMatch }, { $group: { _id: "$paymentMethod", amount: { $sum: "$amount" }, transactions: { $sum: 1 } } }, { $sort: { _id: 1 } }]),
       FeePayment.aggregate([{ $match: paymentMatch }, { $group: { _id: { year: { $year: "$paidAt" }, month: { $month: "$paidAt" } }, amount: { $sum: "$amount" }, transactions: { $sum: 1 } } }, { $sort: { "_id.year": 1, "_id.month": 1 } }]),
     ]);
