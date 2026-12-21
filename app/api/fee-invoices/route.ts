@@ -14,6 +14,7 @@ export const runtime = "nodejs";
 const schema = z.object({
   studentId: z.string().refine(Types.ObjectId.isValid),
   feeStructureId: z.string().refine(Types.ObjectId.isValid),
+  billingPeriod: z.string().trim().max(20).optional(),
   dueDate: z.coerce.date(),
 });
 
@@ -70,18 +71,37 @@ export async function POST(request: NextRequest) {
     if (student.classId.toString() !== structure.classId.toString() || student.academicYearId.toString() !== structure.academicYearId.toString()) {
       return NextResponse.json({ error: "Fee structure does not match the student's class and academic year." }, { status: 400 });
     }
+
+    let billingPeriod: string;
+    if (structure.frequency === "monthly") {
+      if (!parsed.data.billingPeriod || !/^\d{4}-(0[1-9]|1[0-2])$/.test(parsed.data.billingPeriod)) {
+        return NextResponse.json({ error: "Select a valid billing month." }, { status: 400 });
+      }
+      billingPeriod = parsed.data.billingPeriod;
+    } else if (structure.frequency === "term") {
+      if (!parsed.data.billingPeriod || !/^term-[1-4]$/.test(parsed.data.billingPeriod)) {
+        return NextResponse.json({ error: "Select a valid term." }, { status: 400 });
+      }
+      billingPeriod = parsed.data.billingPeriod;
+    } else {
+      billingPeriod = structure.frequency === "one_time" ? "one-time" : "annual";
+    }
+
+    const duplicate = await FeeInvoice.findOne({ studentId: student._id, feeStructureId: structure._id, billingPeriod }).select("_id").lean();
+    if (duplicate) return NextResponse.json({ error: "An invoice already exists for this student and billing period." }, { status: 409 });
+
     const invoiceNumber = await nextNumber("INV");
     const invoice = await FeeInvoice.create({
       invoiceNumber, studentId: student._id, studentName: student.name,
       admissionNumber: student.admissionNumber, classId: student.classId,
       className: student.className, section: student.section,
       academicYearId: student.academicYearId, academicYearName: student.academicYearName,
-      feeStructureId: structure._id, feeStructureName: structure.name,
+      feeStructureId: structure._id, feeStructureName: structure.name, billingPeriod,
       items: structure.items, totalAmount: structure.totalAmount,
       paidAmount: 0, dueAmount: structure.totalAmount, dueDate: parsed.data.dueDate,
       status: "unpaid",
     });
-    await writeAuditLog({ action: "fee_invoice_created", module: "fees", recordId: invoice._id.toString(), metadata: { invoiceNumber, totalAmount: invoice.totalAmount } });
+    await writeAuditLog({ action: "fee_invoice_created", module: "fees", recordId: invoice._id.toString(), metadata: { invoiceNumber, totalAmount: invoice.totalAmount, billingPeriod } });
     return NextResponse.json({ invoice }, { status: 201 });
   } catch (error) { return apiError(error); }
 }
