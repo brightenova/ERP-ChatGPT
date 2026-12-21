@@ -33,6 +33,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const initials = userName.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "BN";
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [academicYear, setAcademicYear] = useState("Loading academic year…");
 
   useEffect(() => {
     setCollapsed(window.localStorage.getItem("brightenova-sidebar-collapsed") === "true");
@@ -45,6 +46,19 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/academic-years", { cache: "no-store" })
+      .then(response => response.ok ? response.json() : Promise.reject())
+      .then(data => {
+        if (!active) return;
+        const current = (data.academicYears || []).find((year: { isActive?: boolean; name?: string }) => year.isActive);
+        setAcademicYear(current?.name || "No active academic year");
+      })
+      .catch(() => { if (active) setAcademicYear("Academic year unavailable"); });
+    return () => { active = false; };
+  }, []);
 
   const toggleSidebar = () => setCollapsed(value => !value);
   // Authentication pages use a focused layout without workspace navigation.
@@ -66,9 +80,8 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
       <aside className="sidebar workspace-sidebar">
         <div className="workspace-brand-row"><Link href="/" className="brand workspace-brand">
           <div className="brandmark"><GraduationCap size={22}/></div>
-          <div><b>Brightenova</b><small>SCHOOL ERP</small></div>
+          <div><b>Brightenova</b><small>{academicYear}</small></div>
         </Link><button type="button" className="sidebar-collapse-button" onClick={toggleSidebar} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>{collapsed ? <PanelLeftOpen size={17}/> : <PanelLeftClose size={17}/>}</button></div>
-        <div className="school-switch"><div className="school-avatar">BN</div><div><b>Brightenova</b><small>Academic year 2025–26</small></div><ChevronDown size={15}/></div>
         {visibleGroups.map(group => (
           <div className="navgroup" key={group.label}>
             <p>{group.label}</p>
