@@ -80,7 +80,6 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
           </div>
         ))}
         <div className="sidebar-bottom">
-          <div className="helpbox"><div className="helpicon">✦</div><b>Need a hand?</b><p>Explore the quick-start guide to get familiar with your workspace.</p><button type="button">Open help center <ArrowUpRight size={14}/></button></div>
           <div className="profile"><div className="avatar">{initials}</div><div><b>{userName}</b><small>{userRole}</small></div><button type="button" onClick={() => signOut({ callbackUrl: "/login" })} aria-label="Log out" title="Log out" className="profile-logout"><LogOut size={16}/><span>Logout</span></button></div>
         </div>
       </aside>
