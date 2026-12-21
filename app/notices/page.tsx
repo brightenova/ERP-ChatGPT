@@ -38,7 +38,7 @@ export default function NoticesPage(){
   }catch(e){setError(e instanceof Error?e.message:"Unable to save notice.");}finally{setSaving(false);}
  }
  async function updateNotice(n:Notice,payload:Record<string,unknown>,message:string){setError("");setNoticeMessage("");try{await api(`/api/notices/${n._id}`,{method:"PATCH",body:JSON.stringify(payload)});setSelected(null);setNoticeMessage(message);await refresh();}catch(e){setError(e instanceof Error?e.message:"Unable to update notice.");}}
- const selectedClass=classes.find(c=>c._id===form.classId);
+ 
  return <main className="notices-page">
   <header className="notices-top"><Link href="/" className="notices-back"><ArrowLeft size={16}/> Dashboard</Link><span>School workspace <b>/</b> Notices</span><button className="notice-refresh" onClick={()=>void refresh()}><RefreshCw size={14}/> Refresh</button></header>
   <section className="notices-heading"><div><div className="notices-eyebrow"><Megaphone size={14}/> SCHOOL COMMUNICATION</div><h1>Notices & communication</h1><p>Create and manage announcements for students, parents and staff.</p></div><button className="notice-primary" onClick={openCreate}><Plus size={17}/> Create notice</button></section>
