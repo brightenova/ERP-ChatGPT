@@ -1,19 +1,139 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Users, UserRoundPlus, GraduationCap, Wallet, BriefcaseBusiness, FileBadge, ArrowUpRight, ArrowDownRight, CalendarDays, Plus, MoreHorizontal, Clock3, CircleCheck, CircleAlert, ChevronDown } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useSession } from "next-auth/react";
+import { ArrowUpRight, BriefcaseBusiness, CircleAlert, GraduationCap, Plus, UserRoundPlus, Users, Wallet } from "lucide-react";
+import { ROLE_DEFAULTS, type Role } from "@/lib/access-control";
 
-type DashboardStudent={_id:string;admissionNumber:string;name:string;className:string;section:string;status:string};
-type OverviewMetrics={activeStudents:number;activeOrOnLeaveStaff:number;feeCollected:number;admissionApplications:number};
-export default function Home(){
- const [metrics,setMetrics]=useState<OverviewMetrics|null>(null); const [recentStudents,setRecentStudents]=useState<DashboardStudent[]>([]);
- useEffect(()=>{let live=true;fetch("/api/reports/overview",{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Overview unavailable");if(live)setMetrics(d.metrics);}).catch(()=>{});fetch("/api/students?page=1&pageSize=5",{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Student list unavailable");if(live)setRecentStudents(d.students||[]);}).catch(()=>{});return()=>{live=false};},[]);
- return <div className="content"><div className="welcome"><div><div className="eyebrow"><span className="live-dot"/> TUESDAY, 15 JULY 2025</div><h1>Good morning, Admin <span>✦</span></h1><p>Here's what's happening at your school today.</p></div><button className="primary" onClick={()=>window.location.href="/admissions"}><Plus size={17}/> New admission</button></div>
- <div className="stats"><Stat title="Active students" value={metrics?metrics.activeStudents.toLocaleString("en-IN"):"—"} delta="Live" note="Active enrolments" icon={<Users/>} color="blue"/><Stat title="Staff members" value={metrics?metrics.activeOrOnLeaveStaff.toLocaleString("en-IN"):"—"} delta="Live" note="Active or on leave" icon={<BriefcaseBusiness/>} color="violet"/><Stat title="Fee collection" value={metrics?"₹"+(metrics.feeCollected/100000).toFixed(2)+"L":"—"} delta="Live" note="All recorded payments" icon={<Wallet/>} color="green"/><Stat title="Admission applications" value={metrics?metrics.admissionApplications.toLocaleString("en-IN"):"—"} delta="Live" note="Applications received" icon={<UserRoundPlus/>} color="orange" negative/></div>
- <div className="gridmain"><section className="panel collection"><div className="panelhead"><div><h2>Collection overview</h2><p>Fee collection performance through the year</p></div><button className="select">This academic year <ChevronDown size={14}/></button></div><div className="chartlegend"><span><i className="legendblue"/> Collected</span><span><i className="legendgray"/> Outstanding</span><b>₹42.8L <small>total collected</small></b></div><div className="chart"><div className="ylabels"><span>₹12L</span><span>₹9L</span><span>₹6L</span><span>₹3L</span><span>₹0</span></div><div className="chartarea"><div className="gridlines"><i/><i/><i/><i/><i/></div><div className="bars">{[["Jan",45,28],["Feb",61,32],["Mar",54,24],["Apr",76,42],["May",68,34],["Jun",89,45],["Jul",73,29],["Aug",58,37],["Sep",82,26],["Oct",67,40],["Nov",92,31],["Dec",78,24]].map(([m,a,b]:any)=><div className="month" key={m}><div className="barpair"><i style={{height:a+"%"}}/><i style={{height:b+"%"}}/></div><small>{m}</small></div>)}</div></div></div></section>
- <section className="panel activity"><div className="panelhead"><div><h2>Recent activity</h2><p>Latest updates across your school</p></div><button className="dots"><MoreHorizontal/></button></div><div className="activities"><Activity color="green" title="Fee payment received" desc="Aarav Sharma · Class 10-A" time="10:42 AM" amount="+ ₹12,500"/><Activity color="blue" title="New admission submitted" desc="Riya Patel · Class 6" time="10:18 AM"/><Activity color="violet" title="Results published" desc="Mid-term · Class 8" time="09:56 AM"/><Activity color="orange" title="Certificate requested" desc="Transfer certificate · STU-1982" time="09:32 AM"/></div><button className="textbutton">View all activity <ArrowUpRight size={15}/></button></section></div>
- <div className="bottomgrid"><section className="panel students"><div className="panelhead"><div><h2>Student directory</h2><p>Latest records from your student database</p></div><button className="textbutton" onClick={()=>window.location.href="/students"}>View all <ArrowUpRight size={15}/></button></div><table><thead><tr><th>STUDENT</th><th>CLASS</th><th>STATUS</th><th>FEE DUE</th><th></th></tr></thead><tbody>{recentStudents.map(s=><tr key={s._id}><td><div className="studentcell"><div className="studentpic">{s.name.split(" ").map(x=>x[0]).join("").slice(0,2)}</div><div><b>{s.name}</b><small>{s.admissionNumber}</small></div></div></td><td>{s.className} · {s.section}</td><td><span className={"status "+s.status}>{s.status}</span></td><td className="money">—</td><td><button className="dots" onClick={()=>window.location.href="/students"}><MoreHorizontal size={17}/></button></td></tr>)}</tbody></table></section><section className="panel schedule"><div className="panelhead"><div><h2>Upcoming</h2><p>Important dates & reminders</p></div><CalendarDays size={18} className="muted"/></div><div className="event"><div className="datebox"><b>18</b><small>JUL</small></div><div><b>Parent–teacher meeting</b><small><Clock3 size={13}/> 09:00 AM – 01:00 PM</small><span>School auditorium</span></div><span className="eventdot"/></div><div className="event"><div className="datebox purple"><b>21</b><small>JUL</small></div><div><b>Unit test begins</b><small><Clock3 size={13}/> 08:30 AM</small><span>Classes 6 – 10</span></div><span className="eventdot purpledot"/></div><div className="event"><div className="datebox orangebox"><b>25</b><small>JUL</small></div><div><b>Fee payment deadline</b><small><Clock3 size={13}/> All day</small><span>Term 1 · Installment 2</span></div><span className="eventdot orangedot"/></div><button className="textbutton">View calendar <ArrowUpRight size={15}/></button></section></div>
- <footer>© 2025 Brightenova <span>School management, made simpler. <b>●</b> All systems operational</span></footer> </div>
+type DashboardStudent = {
+  _id: string;
+  admissionNumber: string;
+  name: string;
+  className: string;
+  section: string;
+  status: string;
+};
+type OverviewMetrics = {
+  activeStudents: number;
+  activeOrOnLeaveStaff: number;
+  feeCollected: number;
+  admissionApplications: number;
+};
+
+export default function Home() {
+  const { data: session, status } = useSession();
+  const [metrics, setMetrics] = useState<OverviewMetrics | null>(null);
+  const [metricsError, setMetricsError] = useState("");
+  const [recentStudents, setRecentStudents] = useState<DashboardStudent[]>([]);
+  const [studentsError, setStudentsError] = useState("");
+  const role = session?.user?.role as Role | undefined;
+  const canViewReports = role === "school_admin" || Boolean(
+    role && (session?.user?.permissions?.reports ?? ROLE_DEFAULTS[role]?.reports),
+  );
+  const canViewStudents = role === "school_admin" || Boolean(
+    role && (session?.user?.permissions?.students ?? ROLE_DEFAULTS[role]?.students),
+  );
+  const greeting = useMemo(() => {
+    const hour = new Date().getHours();
+    return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  }, []);
+  const today = useMemo(() => new Intl.DateTimeFormat("en-IN", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
+  }).format(new Date()), []);
+
+  useEffect(() => {
+    if (status !== "authenticated" || !canViewReports) return;
+    let active = true;
+    fetch("/api/reports/overview", { cache: "no-store" })
+      .then(async response => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Dashboard summary could not be loaded.");
+        if (active) setMetrics(data.metrics);
+      })
+      .catch(error => { if (active) setMetricsError(error instanceof Error ? error.message : "Dashboard summary could not be loaded."); });
+    return () => { active = false; };
+  }, [status, canViewReports]);
+
+  useEffect(() => {
+    if (status !== "authenticated" || !canViewStudents) return;
+    let active = true;
+    fetch("/api/students?page=1&pageSize=5", { cache: "no-store" })
+      .then(async response => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Student records could not be loaded.");
+        if (active) setRecentStudents(data.students || []);
+      })
+      .catch(error => { if (active) setStudentsError(error instanceof Error ? error.message : "Student records could not be loaded."); });
+    return () => { active = false; };
+  }, [status, canViewStudents]);
+
+  return (
+    <div className="content">
+      <div className="welcome">
+        <div>
+          <div className="eyebrow"><span className="live-dot" /> {today}</div>
+          <h1>{greeting}, {session?.user?.name?.trim() || "there"}</h1>
+          <p>Here is the latest information available from your school records.</p>
+        </div>
+        {role === "school_admin" || (role && (session?.user?.permissions?.admissions ?? ROLE_DEFAULTS[role]?.admissions)) ? (
+          <button className="primary" onClick={() => { window.location.href = "/admissions"; }}>
+            <Plus size={17} /> New admission
+          </button>
+        ) : null}
+      </div>
+
+      <div className="stats">
+        <Stat title="Active students" value={metrics ? metrics.activeStudents.toLocaleString("en-IN") : "—"} note={canViewReports ? "Active enrolments" : "Reports permission required"} icon={<Users />} color="blue" />
+        <Stat title="Staff members" value={metrics ? metrics.activeOrOnLeaveStaff.toLocaleString("en-IN") : "—"} note={canViewReports ? "Active or on leave" : "Reports permission required"} icon={<BriefcaseBusiness />} color="violet" />
+        <Stat title="Fee collection" value={metrics ? "₹" + metrics.feeCollected.toLocaleString("en-IN") : "—"} note={canViewReports ? "Recorded payments" : "Reports permission required"} icon={<Wallet />} color="green" />
+        <Stat title="Admission applications" value={metrics ? metrics.admissionApplications.toLocaleString("en-IN") : "—"} note={canViewReports ? "Applications received" : "Reports permission required"} icon={<UserRoundPlus />} color="orange" />
+      </div>
+
+      {metricsError ? <p className="dashboard-feedback" role="status"><CircleAlert size={16} /> {metricsError}</p> : null}
+
+      <div className="bottomgrid">
+        <section className="panel students">
+          <div className="panelhead">
+            <div><h2>Latest student records</h2><p>Most recently added students</p></div>
+            {canViewStudents ? <button className="textbutton" onClick={() => { window.location.href = "/students"; }}>View all <ArrowUpRight size={15} /></button> : null}
+          </div>
+          {!canViewStudents ? <p className="dashboard-empty">You do not have permission to view student records.</p> : studentsError ? <p className="dashboard-feedback" role="status">{studentsError}</p> : recentStudents.length === 0 ? <p className="dashboard-empty">No student records are available yet.</p> : (
+            <table>
+              <thead><tr><th>STUDENT</th><th>CLASS</th><th>STATUS</th></tr></thead>
+              <tbody>{recentStudents.map(student => (
+                <tr key={student._id}>
+                  <td><div className="studentcell"><div className="studentpic">{student.name.split(" ").map(part => part[0]).join("").slice(0, 2)}</div><div><b>{student.name}</b><small>{student.admissionNumber}</small></div></div></td>
+                  <td>{student.className} · {student.section}</td>
+                  <td><span className={"status " + student.status}>{student.status}</span></td>
+                </tr>
+              ))}</tbody>
+            </table>
+          )}
+        </section>
+        <section className="panel schedule">
+          <div className="panelhead"><div><h2>Dashboard summary</h2><p>Live data availability</p></div><GraduationCap size={19} /></div>
+          <div className="dashboard-summary-row"><span>Reports and financial summary</span><b>{canViewReports ? (metrics ? "Loaded" : metricsError ? "Unavailable" : "Loading") : "Restricted"}</b></div>
+          <div className="dashboard-summary-row"><span>Student directory</span><b>{canViewStudents ? (studentsError ? "Unavailable" : "Available") : "Restricted"}</b></div>
+          <p className="dashboard-note">Dashboard figures are read from school records. Items without a connected data source are not displayed as sample information.</p>
+        </section>
+      </div>
+      <footer>© {new Date().getFullYear()} Brightenova <span>School management, made simpler.</span></footer>
+    </div>
+  );
 }
-function Stat({title,value,delta,note,icon,color,negative}:any){return <div className="stat"><div className="stathead"><span>{title}</span><div className={"staticon "+color}>{icon}</div></div><div className="statvalue">{value}</div><div className="statfoot"><span className={negative?"neutral":"positive"}>{negative?<CircleAlert size={13}/>:<ArrowUpRight size={13}/>} {delta}</span><small>{note}</small></div></div>}
-function Activity({color,title,desc,time,amount}:any){return <div className="activityrow"><div className={"activityicon "+color}>{color==="green"?<CircleCheck size={17}/>:color==="orange"?<FileBadge size={17}/>:color==="blue"?<UserRoundPlus size={17}/>:<GraduationCap size={17}/>}</div><div className="activitycopy"><b>{title}</b><small>{desc}</small></div><div className="activitymeta"><small>{time}</small>{amount&&<b>{amount}</b>}</div></div>}
+
+function Stat({ title, value, note, icon, color }: {
+  title: string;
+  value: string;
+  note: string;
+  icon: React.ReactNode;
+  color: string;
+}) {
+  return (
+    <div className="stat">
+      <div className="stathead"><span>{title}</span><div className={"staticon " + color}>{icon}</div></div>
+      <div className="statvalue">{value}</div>
+      <div className="statfoot"><small>{note}</small></div>
+    </div>
+  );
+}
