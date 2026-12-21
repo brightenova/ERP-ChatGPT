@@ -24,7 +24,7 @@ const groups: NavigationGroup[] = [
 
 export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const userName = session?.user?.name?.trim() || "School administrator";
   const userRole = session?.user?.role
     ? session.user.role.replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase())
@@ -47,20 +47,32 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   useEffect(() => {
-    let active = true;
-    fetch("/api/academic-years", { cache: "no-store" })
-      .then(response => response.ok ? response.json() : Promise.reject())
+    if (status !== "authenticated") {
+      if (status === "unauthenticated") setAcademicYear("Academic year unavailable");
+      return;
+    }
+
+    const controller = new AbortController();
+    setAcademicYear("Loading academic year…");
+
+    fetch("/api/academic-years", { cache: "no-store", signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error("Unable to load academic year");
+        return response.json();
+      })
       .then(data => {
-        if (!active) return;
         const current = (data.academicYears || []).find((year: { isActive?: boolean; name?: string }) => year.isActive);
         setAcademicYear(current?.name || "No active academic year");
       })
-      .catch(() => { if (active) setAcademicYear("Academic year unavailable"); });
-    return () => { active = false; };
-  }, []);
+      .catch(error => {
+        if (error instanceof Error && error.name === "AbortError") return;
+        setAcademicYear("Academic year unavailable");
+      });
+
+    return () => controller.abort();
+  }, [status]);
 
   const toggleSidebar = () => setCollapsed(value => !value);
-  // Authentication pages use a focused layout without workspace navigation.
   if (pathname === "/login") return <>{children}</>;
 
   const role = session?.user?.role as Role | undefined;
