@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Plus, Search, Download, Wallet, ReceiptIndianRupee, Users, Clock3, Eye, Printer, CheckCircle2, RefreshCw, FileText } from "lucide-react";
@@ -129,7 +130,7 @@ export default function Fees() {
   const availableStructures = structures.filter(x => x.isActive);
 
   return <main className="fee-shell">
-    <header className="fee-top"><a href="/">← Workspace</a><span>/</span><b>Fees & Payments</b><div className="fee-topright"><span>Live fee records</span><button className="fee-btn light" onClick={() => void refresh()}><RefreshCw size={14}/> Refresh</button></div></header>
+    <header className="fee-top"><Link href="/">← Workspace</Link><span>/</span><b>Fees & Payments</b><div className="fee-topright"><span>Live fee records</span><button className="fee-btn light" onClick={() => void refresh()}><RefreshCw size={14}/> Refresh</button></div></header>
     <section className="fee-content">
       <div className="fee-heading"><div><div className="fee-kicker">ACCOUNTS WORKSPACE</div><h1>Fees & Payments</h1><p>Configure fee plans, generate invoices, record manual collections and issue receipts.</p></div><div className="fee-actions"><button className="fee-btn light" onClick={() => { setError(""); setModal("structure"); }}><Plus size={15}/> Fee structure</button><button className="fee-btn primary" onClick={() => { setError(""); setModal("invoice"); }}><FileText size={15}/> Generate invoice</button></div></div>
       <div className="fee-stats">
