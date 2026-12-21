@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "create-admin": "tsx scripts/create-admin.ts"
+    "create-admin": "tsx scripts/create-admin.ts",
+    "migrate-fee-periods": "tsx scripts/migrate-fee-invoice-periods.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
