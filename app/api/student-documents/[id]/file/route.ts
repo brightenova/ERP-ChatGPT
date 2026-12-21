@@ -17,7 +17,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" };
 function sanitizeFilename(filename: string): string {
   const basename = filename.split(/[\\/]/).pop() || "student-document";
-  return basename.replace(/[\\u0000-\\u001f\\u007f"]/g, "_").slice(0, 255) || "student-document";
+  return basename.replace(/[\u0000-\u001f\u007f"]/g, "_").slice(0, 255) || "student-document";
 }
 function hasValidSignature(type: string, bytes: Buffer): boolean {
   if (type === "application/pdf") return bytes.subarray(0, 5).toString("ascii") === "%PDF-";
