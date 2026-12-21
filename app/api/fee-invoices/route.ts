@@ -30,16 +30,28 @@ export async function GET(request: NextRequest) {
       if (!Types.ObjectId.isValid(studentId)) return NextResponse.json({ error: "Invalid student identifier." }, { status: 400 });
       filter.studentId = new Types.ObjectId(studentId);
     }
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
     const status = params.get("status");
     if (status) {
       if (!["unpaid", "partial", "paid", "overdue"].includes(status)) return NextResponse.json({ error: "Invalid invoice status." }, { status: 400 });
-      filter.status = status;
+      if (status === "overdue") {
+        filter.dueAmount = { $gt: 0 };
+        filter.dueDate = { $lt: today };
+      } else {
+        filter.status = status;
+        if (status === "unpaid" || status === "partial") filter.dueDate = { $gte: today };
+      }
     }
     const [invoices, total] = await Promise.all([
       FeeInvoice.find(filter).sort({ dueDate: 1, createdAt: -1 }).skip((page - 1) * pageSize).limit(pageSize).lean(),
       FeeInvoice.countDocuments(filter),
     ]);
-    return NextResponse.json({ invoices, pagination: { page, pageSize, total, pages: Math.ceil(total / pageSize) } });
+    const normalizedInvoices = invoices.map(invoice => ({
+      ...invoice,
+      status: invoice.dueAmount > 0 && invoice.dueDate < today ? "overdue" : invoice.status,
+    }));
+    return NextResponse.json({ invoices: normalizedInvoices, pagination: { page, pageSize, total, pages: Math.ceil(total / pageSize) } });
   } catch (error) { return apiError(error); }
 }
 
