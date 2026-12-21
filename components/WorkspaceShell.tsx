@@ -7,8 +7,7 @@ import { signOut, useSession } from "next-auth/react";
 import {
   LayoutDashboard, Users, UserRoundPlus, GraduationCap, Wallet,
   BriefcaseBusiness, Megaphone, ChartNoAxesCombined, FileBadge,
-  Building2, ShieldCheck, Settings, Bell, ChevronDown,
-  ArrowUpRight, Menu, PanelLeftClose, PanelLeftOpen, X, LogOut
+  Building2, ShieldCheck, Settings, Bell, Menu, PanelLeftClose, PanelLeftOpen, X, LogOut
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -25,7 +24,7 @@ const groups: NavigationGroup[] = [
 
 export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const userName = session?.user?.name?.trim() || "School administrator";
   const userRole = session?.user?.role
     ? session.user.role.replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase())
@@ -48,28 +47,40 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   useEffect(() => {
-    let active = true;
-    fetch("/api/academic-years", { cache: "no-store" })
-      .then(response => response.ok ? response.json() : Promise.reject())
+    if (status !== "authenticated") {
+      if (status === "unauthenticated") setAcademicYear("Academic year unavailable");
+      return;
+    }
+
+    const controller = new AbortController();
+    setAcademicYear("Loading academic year…");
+
+    fetch("/api/academic-years", { cache: "no-store", signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error("Unable to load academic year");
+        return response.json();
+      })
       .then(data => {
-        if (!active) return;
         const current = (data.academicYears || []).find((year: { isActive?: boolean; name?: string }) => year.isActive);
         setAcademicYear(current?.name || "No active academic year");
       })
-      .catch(() => { if (active) setAcademicYear("Academic year unavailable"); });
-    return () => { active = false; };
-  }, []);
+      .catch(error => {
+        if (error instanceof Error && error.name === "AbortError") return;
+        setAcademicYear("Academic year unavailable");
+      });
+
+    return () => controller.abort();
+  }, [status]);
 
   const toggleSidebar = () => setCollapsed(value => !value);
-  // Authentication pages use a focused layout without workspace navigation.
   if (pathname === "/login") return <>{children}</>;
 
   const role = session?.user?.role as Role | undefined;
   const permissions = session?.user?.permissions;
   const allowedItems = groups.flatMap(group => group.items).filter(item => {
     const moduleByPath: Record<string, ModuleKey> = { "/": "dashboard", "/students": "students", "/admissions": "admissions", "/examinations": "examinations", "/fees": "fees", "/staff": "staff", "/notices": "notices", "/reports": "reports", "/certificates": "certificates", "/hostel": "hostel", "/users": "users", "/settings": "settings" };
-    const module = moduleByPath[item.href];
-    return role === "school_admin" || (role ? (permissions?.[module] ?? ROLE_DEFAULTS[role]?.[module] ?? false) : false);
+    const moduleKey = moduleByPath[item.href];
+    return role === "school_admin" || (role ? (permissions?.[moduleKey] ?? ROLE_DEFAULTS[role]?.[moduleKey] ?? false) : false);
   });
   const visibleGroups = groups.map(group => ({ ...group, items: group.items.filter(item => allowedItems.includes(item)) })).filter(group => group.items.length > 0);
   const current = allowedItems.find(item => item.href === pathname);

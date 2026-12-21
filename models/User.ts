@@ -1,5 +1,5 @@
 import mongoose, { Schema, type InferSchemaType, type Model } from "mongoose";
-import { MODULES, ROLES } from "@/lib/access-control";
+import { ROLES } from "@/lib/access-control";
 const userSchema = new Schema({
   name: { type: String, required: true, trim: true, maxlength: 100 },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 254 },

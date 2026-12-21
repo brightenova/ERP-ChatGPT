@@ -47,7 +47,7 @@ export default function SettingsPage(){
  function message(value:string){setNotice(value);setError("");}
  async function runSave(task:()=>Promise<void>,success:string){setSaving(true);setError("");setNotice("");try{await task();message(success);await load();}catch(e){setError(e instanceof Error?e.message:"Unable to save changes.");}finally{setSaving(false);}}
  async function saveProfile(){await runSave(async()=>{await request("/api/school-profile",{method:"PUT",body:JSON.stringify(profile)});},"School profile saved.");}
- async function saveSystem(patch:Partial<Settings>,success:string){await runSave(async()=>{await request("/api/system-settings",{method:"PUT",body:JSON.stringify(patch)});},"Settings saved.");}
+ async function saveSystem(patch:Partial<Settings>){await runSave(async()=>{await request("/api/system-settings",{method:"PUT",body:JSON.stringify(patch)});},"Settings saved.");}
  function editYear(y?:Year){setEditingYear(y?y._id:"");setYearName(y?.name||"");setYearStart(dateInput(y?.startDate));setYearEnd(dateInput(y?.endDate));}
  async function saveYear(){if(!yearName.trim()||!yearStart||!yearEnd){setError("Enter the academic year name and both dates.");return;}await runSave(async()=>{const body={name:yearName.trim(),startDate:isoDate(yearStart),endDate:isoDate(yearEnd),isActive:editingYear?years.find(y=>y._id===editingYear)?.isActive||false:true};await request(editingYear?"/api/academic-years/"+editingYear:"/api/academic-years",{method:editingYear?"PATCH":"POST",body:JSON.stringify(body)});editYear();},editingYear?"Academic year updated.":"Academic year created and activated.");}
  async function activateYear(y:Year){await runSave(async()=>{await request("/api/academic-years/"+y._id,{method:"PATCH",body:JSON.stringify({isActive:true})});},`${y.name} is now the active academic year.`);}
@@ -59,10 +59,10 @@ export default function SettingsPage(){
  const toggle=(label:string,description:string,value:boolean,onChange:()=>void)=><div className="setting-switch"><div><b>{label}</b><small>{description}</small></div><button type="button" aria-pressed={value} className={value?"on":""} onClick={onChange}><i/></button></div>;
  async function saveCurrent(){
   if(tab==="School profile")return saveProfile();
-  if(tab==="Grading")return saveSystem({gradingScale:settings.gradingScale},"Grading scale saved.");
-  if(tab==="Fee settings")return saveSystem({fees:settings.fees},"Fee settings saved.");
-  if(tab==="Certificates")return saveSystem({certificates:settings.certificates},"Certificate defaults saved.");
-  if(tab==="System preferences")return saveSystem({preferences:settings.preferences,maintenanceMode:settings.maintenanceMode,maintenanceMessage:settings.maintenanceMessage},"System preferences saved.");
+  if(tab==="Grading")return saveSystem({gradingScale:settings.gradingScale});
+  if(tab==="Fee settings")return saveSystem({fees:settings.fees});
+  if(tab==="Certificates")return saveSystem({certificates:settings.certificates});
+  if(tab==="System preferences")return saveSystem({preferences:settings.preferences,maintenanceMode:settings.maintenanceMode,maintenanceMessage:settings.maintenanceMessage});
   if(tab==="Academic year")return saveYear();
   if(tab==="Classes & sections")return saveClass();
  }
