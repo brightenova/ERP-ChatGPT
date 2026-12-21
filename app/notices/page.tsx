@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback,useEffect,useMemo,useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowLeft,Bell,CalendarDays,Check,ChevronDown,Clock3,Eye,Megaphone,Plus,Search,Send,SlidersHorizontal,Users,X,Pin,Archive,RefreshCw,Pencil } from "lucide-react";
@@ -39,7 +40,7 @@ export default function NoticesPage(){
  async function updateNotice(n:Notice,payload:Record<string,unknown>,message:string){setError("");setNoticeMessage("");try{await api(`/api/notices/${n._id}`,{method:"PATCH",body:JSON.stringify(payload)});setSelected(null);setNoticeMessage(message);await refresh();}catch(e){setError(e instanceof Error?e.message:"Unable to update notice.");}}
  const selectedClass=classes.find(c=>c._id===form.classId);
  return <main className="notices-page">
-  <header className="notices-top"><a href="/" className="notices-back"><ArrowLeft size={16}/> Dashboard</a><span>School workspace <b>/</b> Notices</span><button className="notice-refresh" onClick={()=>void refresh()}><RefreshCw size={14}/> Refresh</button></header>
+  <header className="notices-top"><Link href="/" className="notices-back"><ArrowLeft size={16}/> Dashboard</Link><span>School workspace <b>/</b> Notices</span><button className="notice-refresh" onClick={()=>void refresh()}><RefreshCw size={14}/> Refresh</button></header>
   <section className="notices-heading"><div><div className="notices-eyebrow"><Megaphone size={14}/> SCHOOL COMMUNICATION</div><h1>Notices & communication</h1><p>Create and manage announcements for students, parents and staff.</p></div><button className="notice-primary" onClick={openCreate}><Plus size={17}/> Create notice</button></section>
   {(error||noticeMessage)&&<div className={error?"notice-alert error":"notice-alert"}>{error||noticeMessage}<button onClick={()=>{setError("");setNoticeMessage("");}}>×</button></div>}
   <section className="notice-stats"><div><span>Total notices</span><strong>{total}</strong><small><Megaphone size={13}/> All announcements</small></div><div><span>Published</span><strong>{counts.published}</strong><small className="notice-green"><Check size={13}/> Published notices</small></div><div><span>Scheduled</span><strong>{counts.scheduled}</strong><small><CalendarDays size={13}/> Upcoming notices</small></div><div><span>Drafts</span><strong>{counts.draft}</strong><small><Clock3 size={13}/> Not yet published</small></div></section>
