@@ -6,7 +6,9 @@ import type { FormEvent, ReactNode } from "react";
 import { Plus, Search, Download, Wallet, ReceiptIndianRupee, Users, Clock3, Eye, Printer, CheckCircle2, RefreshCw, FileText } from "lucide-react";
 import "./fees.css";
 
-// Fee API records have endpoint-specific shapes; keep the shared record alias explicit at this boundary.\n// eslint-disable-next-line @typescript-eslint/no-explicit-any\ntype AnyRecord = Record<string, any>;
+// Fee API records have endpoint-specific shapes; keep the shared record alias explicit at this boundary.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyRecord = Record<string, any>;
 type Student = AnyRecord;
 type Invoice = AnyRecord;
 type Payment = AnyRecord;
