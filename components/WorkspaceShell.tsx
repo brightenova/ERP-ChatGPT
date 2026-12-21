@@ -30,16 +30,16 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const userRole = session?.user?.role
     ? session.user.role.replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase())
     : "School administrator";
-  const initials = userName.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "BA";
+  const initials = userName.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "BN";
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    setCollapsed(window.localStorage.getItem("brighton-sidebar-collapsed") === "true");
+    setCollapsed(window.localStorage.getItem("brightenova-sidebar-collapsed") === "true");
   }, []);
 
   useEffect(() => {
-    window.localStorage.setItem("brighton-sidebar-collapsed", String(collapsed));
+    window.localStorage.setItem("brightenova-sidebar-collapsed", String(collapsed));
   }, [collapsed]);
 
   useEffect(() => {
@@ -66,9 +66,9 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
       <aside className="sidebar workspace-sidebar">
         <div className="workspace-brand-row"><Link href="/" className="brand workspace-brand">
           <div className="brandmark"><GraduationCap size={22}/></div>
-          <div><b>Brighton<span> Academy</span></b><small>SCHOOL ERP</small></div>
+          <div><b>Brightenova</b><small>SCHOOL ERP</small></div>
         </Link><button type="button" className="sidebar-collapse-button" onClick={toggleSidebar} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>{collapsed ? <PanelLeftOpen size={17}/> : <PanelLeftClose size={17}/>}</button></div>
-        <div className="school-switch"><div className="school-avatar">BA</div><div><b>Brighton Academy</b><small>Academic year 2025–26</small></div><ChevronDown size={15}/></div>
+        <div className="school-switch"><div className="school-avatar">BN</div><div><b>Brightenova</b><small>Academic year 2025–26</small></div><ChevronDown size={15}/></div>
         {visibleGroups.map(group => (
           <div className="navgroup" key={group.label}>
             <p>{group.label}</p>
