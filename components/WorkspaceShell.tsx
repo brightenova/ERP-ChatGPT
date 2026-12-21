@@ -7,8 +7,7 @@ import { signOut, useSession } from "next-auth/react";
 import {
   LayoutDashboard, Users, UserRoundPlus, GraduationCap, Wallet,
   BriefcaseBusiness, Megaphone, ChartNoAxesCombined, FileBadge,
-  Building2, ShieldCheck, Settings, Bell, ChevronDown,
-  ArrowUpRight, Menu, PanelLeftClose, PanelLeftOpen, X, LogOut
+  Building2, ShieldCheck, Settings, Bell, Menu, PanelLeftClose, PanelLeftOpen, X, LogOut
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
