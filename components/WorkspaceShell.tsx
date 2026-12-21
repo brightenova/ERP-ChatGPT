@@ -68,8 +68,8 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const permissions = session?.user?.permissions;
   const allowedItems = groups.flatMap(group => group.items).filter(item => {
     const moduleByPath: Record<string, ModuleKey> = { "/": "dashboard", "/students": "students", "/admissions": "admissions", "/examinations": "examinations", "/fees": "fees", "/staff": "staff", "/notices": "notices", "/reports": "reports", "/certificates": "certificates", "/hostel": "hostel", "/users": "users", "/settings": "settings" };
-    const module = moduleByPath[item.href];
-    return role === "school_admin" || (role ? (permissions?.[module] ?? ROLE_DEFAULTS[role]?.[module] ?? false) : false);
+    const moduleKey = moduleByPath[item.href];
+    return role === "school_admin" || (role ? (permissions?.[moduleKey] ?? ROLE_DEFAULTS[role]?.[moduleKey] ?? false) : false);
   });
   const visibleGroups = groups.map(group => ({ ...group, items: group.items.filter(item => allowedItems.includes(item)) })).filter(group => group.items.length > 0);
   const current = allowedItems.find(item => item.href === pathname);
