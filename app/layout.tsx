@@ -5,7 +5,7 @@ import WorkspaceShell from "@/components/WorkspaceShell";
 import Providers from "@/components/Providers";
 
 export const metadata: Metadata = {
-  title: "Brighton Academy · School ERP",
+  title: "Brightenova · School ERP",
   description: "A clear, modern workspace for school administration."
 };
 
