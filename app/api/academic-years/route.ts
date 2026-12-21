@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { connectToDatabase } from "@/lib/db";
-import { requireRole } from "@/lib/permissions";
+import { requirePermission, requireRole } from "@/lib/permissions";
 import { apiError } from "@/lib/api-response";
 import { writeAuditLog } from "@/lib/audit";
 import AcademicYear from "@/models/AcademicYear";
