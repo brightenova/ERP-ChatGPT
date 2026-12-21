@@ -7,7 +7,7 @@ import { signOut, useSession } from "next-auth/react";
 import {
   LayoutDashboard, Users, UserRoundPlus, GraduationCap, Wallet,
   BriefcaseBusiness, Megaphone, ChartNoAxesCombined, FileBadge,
-  Building2, ShieldCheck, Settings, Search, Bell, ChevronDown,
+  Building2, ShieldCheck, Settings, Bell, ChevronDown,
   ArrowUpRight, Menu, PanelLeftClose, PanelLeftOpen, X, LogOut
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -30,21 +30,35 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const userRole = session?.user?.role
     ? session.user.role.replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase())
     : "School administrator";
-  const initials = userName.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "BA";
+  const initials = userName.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "BN";
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [academicYear, setAcademicYear] = useState("Loading academic year…");
 
   useEffect(() => {
-    setCollapsed(window.localStorage.getItem("brighton-sidebar-collapsed") === "true");
+    setCollapsed(window.localStorage.getItem("brightenova-sidebar-collapsed") === "true");
   }, []);
 
   useEffect(() => {
-    window.localStorage.setItem("brighton-sidebar-collapsed", String(collapsed));
+    window.localStorage.setItem("brightenova-sidebar-collapsed", String(collapsed));
   }, [collapsed]);
 
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/academic-years", { cache: "no-store" })
+      .then(response => response.ok ? response.json() : Promise.reject())
+      .then(data => {
+        if (!active) return;
+        const current = (data.academicYears || []).find((year: { isActive?: boolean; name?: string }) => year.isActive);
+        setAcademicYear(current?.name || "No active academic year");
+      })
+      .catch(() => { if (active) setAcademicYear("Academic year unavailable"); });
+    return () => { active = false; };
+  }, []);
 
   const toggleSidebar = () => setCollapsed(value => !value);
   // Authentication pages use a focused layout without workspace navigation.
@@ -66,9 +80,8 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
       <aside className="sidebar workspace-sidebar">
         <div className="workspace-brand-row"><Link href="/" className="brand workspace-brand">
           <div className="brandmark"><GraduationCap size={22}/></div>
-          <div><b>Brighton<span> Academy</span></b><small>SCHOOL ERP</small></div>
+          <div><b>Brightenova</b><small>{academicYear}</small></div>
         </Link><button type="button" className="sidebar-collapse-button" onClick={toggleSidebar} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>{collapsed ? <PanelLeftOpen size={17}/> : <PanelLeftClose size={17}/>}</button></div>
-        <div className="school-switch"><div className="school-avatar">BA</div><div><b>Brighton Academy</b><small>Academic year 2025–26</small></div><ChevronDown size={15}/></div>
         {visibleGroups.map(group => (
           <div className="navgroup" key={group.label}>
             <p>{group.label}</p>
@@ -80,7 +93,6 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
           </div>
         ))}
         <div className="sidebar-bottom">
-          <div className="helpbox"><div className="helpicon">✦</div><b>Need a hand?</b><p>Explore the quick-start guide to get familiar with your workspace.</p><button type="button">Open help center <ArrowUpRight size={14}/></button></div>
           <div className="profile"><div className="avatar">{initials}</div><div><b>{userName}</b><small>{userRole}</small></div><button type="button" onClick={() => signOut({ callbackUrl: "/login" })} aria-label="Log out" title="Log out" className="profile-logout"><LogOut size={16}/><span>Logout</span></button></div>
         </div>
       </aside>
@@ -88,7 +100,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
       <main className="workspace-main">
         <header className="topbar workspace-topbar">
           <div className="crumb"><button type="button" className="mobile-menu-button" onClick={() => setMobileOpen(value => !value)} aria-label={mobileOpen ? "Close navigation" : "Open navigation"}>{mobileOpen ? <X size={19}/> : <Menu size={19}/>}</button><span>Workspace</span><b>/</b><strong>{title}</strong></div>
-          <div className="topactions"><div className="search"><Search size={16}/><input aria-label="Search" placeholder="Search anything..." /></div><button className="iconbutton" aria-label="Notifications"><Bell size={18}/></button><div className="avatar small">{initials}</div><button type="button" onClick={() => signOut({ callbackUrl: "/login" })} aria-label="Log out" title="Log out" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 10px", border: "1px solid var(--border, #e5e7eb)", borderRadius: 8, background: "transparent", cursor: "pointer", whiteSpace: "nowrap" }}><LogOut size={16}/><span>Logout</span></button></div>
+          <div className="topactions"><button className="iconbutton" aria-label="Notifications"><Bell size={18}/></button><div className="avatar small">{initials}</div><button type="button" onClick={() => signOut({ callbackUrl: "/login" })} aria-label="Log out" title="Log out" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 10px", border: "1px solid var(--border, #e5e7eb)", borderRadius: 8, background: "transparent", cursor: "pointer", whiteSpace: "nowrap" }}><LogOut size={16}/><span>Logout</span></button></div>
         </header>
         <div className={"workspace-content " + (pathname === "/" ? "dashboard-workspace-content" : "")}>{children}</div>
       </main>
