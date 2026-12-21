@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowLeft, BriefcaseBusiness, Building2, CalendarDays, Check, ChevronDown, Mail, MoreHorizontal, Phone, Plus, Search, SlidersHorizontal, UserRound, X, RefreshCw, Pencil, Settings2 } from "lucide-react";
@@ -115,7 +116,7 @@ export default function StaffPage(){
     }catch(e){setError(e instanceof Error?e.message:"Unable to update department.");}
   }
   return <main className="staff-page">
-    <header className="staff-top"><a href="/" className="back-link"><ArrowLeft size={16}/> Dashboard</a><span>School workspace <b>/</b> Staff</span><button className="staff-refresh" onClick={()=>void refresh()}><RefreshCw size={14}/> Refresh</button></header>
+    <header className="staff-top"><Link href="/" className="back-link"><ArrowLeft size={16}/> Dashboard</Link><span>School workspace <b>/</b> Staff</span><button className="staff-refresh" onClick={()=>void refresh()}><RefreshCw size={14}/> Refresh</button></header>
     <section className="staff-heading"><div><div className="staff-eyebrow"><BriefcaseBusiness size={14}/> PEOPLE DIRECTORY</div><h1>Staff management</h1><p>Manage employee profiles, departments, designations and employment status.</p></div><div className="staff-heading-actions"><button className="staff-secondary" onClick={()=>{setShowDepartments(true);setError("");}}><Settings2 size={15}/> Departments</button><button className="staff-primary" onClick={openCreate}><Plus size={17}/> Add staff member</button></div></section>
     {(error||notice)&&<div className={error?"staff-alert error":"staff-alert"}>{error||notice}<button onClick={()=>{setError("");setNotice("");}}>×</button></div>}
     <section className="staff-metrics">
