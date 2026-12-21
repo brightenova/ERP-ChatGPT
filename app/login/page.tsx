@@ -41,7 +41,7 @@ export default function LoginPage() {
       <section className="login-brand-panel">
         <div className="login-brand">
           <span className="login-brand-icon"><GraduationCap size={25} /></span>
-          <span><strong>Brighton Academy</strong><small>School ERP</small></span>
+          <span><strong>Brightenova</strong><small>School ERP</small></span>
         </div>
         <div className="login-brand-copy">
           <span className="login-eyebrow">SCHOOL ADMINISTRATION</span>
@@ -52,7 +52,7 @@ export default function LoginPage() {
       </section>
       <section className="login-form-panel">
         <div className="login-form-wrap">
-          <div className="login-mobile-brand"><GraduationCap size={25} /> Brighton Academy</div>
+          <div className="login-mobile-brand"><GraduationCap size={25} /> Brightenova</div>
           <span className="login-lock"><LockKeyhole size={20} /></span>
           <p className="login-eyebrow">WELCOME BACK</p>
           <h2>Sign in to your account</h2>
@@ -67,7 +67,7 @@ export default function LoginPage() {
           </form>
           <p className="login-help">Having trouble accessing your account? Contact your school administrator.</p>
         </div>
-        <div className="login-copyright">© {new Date().getFullYear()} Brighton Academy</div>
+        <div className="login-copyright">© {new Date().getFullYear()} Brightenova</div>
       </section>
     </main>
   );
