@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
     await connectToDatabase();
     const [schoolClass, academicYear] = await Promise.all([
       SchoolClass.findOne({ _id: parsed.data.classId, isActive: true }).lean(),
-      AcademicYear.findOne({ _id: parsed.data.academicYearId, status: { $ne: "completed" } }).lean(),
+      AcademicYear.findById(parsed.data.academicYearId).lean(),
     ]);
     if (!schoolClass) return NextResponse.json({ error: "Active class not found." }, { status: 404 });
     if (!academicYear) return NextResponse.json({ error: "Academic year not found or completed." }, { status: 404 });
