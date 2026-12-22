@@ -35,8 +35,11 @@ export async function GET(request: NextRequest) {
   try {
     await requirePermission("attendance");
     const parsed = querySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));
-    if (!parsed.success || !validDateKey(parsed.data?.dateKey || "")) {
+    if (!parsed.success) {
       return NextResponse.json({ error: "Select a valid class, section, academic year and date." }, { status: 400 });
+    }
+    if (!validDateKey(parsed.data.dateKey)) {
+      return NextResponse.json({ error: "Select a valid attendance date." }, { status: 400 });
     }
     await connectToDatabase();
     const { classId, academicYearId, section, dateKey } = parsed.data;
