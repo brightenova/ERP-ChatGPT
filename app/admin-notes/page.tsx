@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { useSession } from "next-auth/react";
 import { BookText, FileText, Pin, Plus, Search, Pencil, Trash2, X, Save, LockKeyhole } from "lucide-react";
 import "./admin-notes.css";
@@ -54,7 +55,7 @@ export default function AdminNotesPage() {
   function openCreate() { setEditing(null); setForm(emptyForm); setFormOpen(true); setError(""); }
   function openEdit(note: Note) { setEditing(note); setForm({ title: note.title, content: note.content, isPinned: note.isPinned }); setFormOpen(true); setError(""); }
 
-  async function saveNote(event: React.FormEvent<HTMLFormElement>) {
+  async function saveNote(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!form.title.trim() || !form.content.trim()) { setError("Add a title and note content."); return; }
     setSaving(true); setError(""); setMessage("");
