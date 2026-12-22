@@ -16,7 +16,6 @@ const localDateKey = () => {
   const now = new Date();
   return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
 };
-const statusLabel: Record<AttendanceStatus, string> = { present: "Present", absent: "Absent", late: "Late", leave: "On leave" };
 const errorText = (error: unknown) => error instanceof Error ? error.message : "Something went wrong.";
 
 export default function AttendancePage() {
