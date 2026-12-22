@@ -18,7 +18,12 @@ export const authConfig = {
         return Response.redirect(new URL("/", request.nextUrl));
       }
 
-      if (pathname === "/admin-notes" || pathname.startsWith("/admin-notes/")) {\n        if (auth.user.role !== "school_admin") return Response.redirect(new URL("/access-denied", request.nextUrl));\n        return true;\n      }\n\n      const pageModules: Array<[string, ModuleKey]> = [
+      if (pathname === "/admin-notes" || pathname.startsWith("/admin-notes/")) {
+        if (auth.user.role !== "school_admin") return Response.redirect(new URL("/access-denied", request.nextUrl));
+        return true;
+      }
+
+      const pageModules: Array<[string, ModuleKey]> = [
         ["/students", "students"], ["/admissions", "admissions"],
         ["/examinations", "examinations"], ["/fees", "fees"],
         ["/staff", "staff"], ["/notices", "notices"], ["/reports", "reports"],
