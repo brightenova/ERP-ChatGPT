@@ -5,7 +5,7 @@ import { ArrowUpRight, KeyRound, LoaderCircle, Plus, Search, ShieldCheck, Users,
 import "./users.css";
 
 type Role = "school_admin" | "principal" | "accountant" | "teacher" | "receptionist";
-type ModuleKey = "dashboard" | "students" | "admissions" | "examinations" | "fees" | "staff" | "notices" | "reports" | "certificates" | "hostel" | "users" | "settings";
+type ModuleKey = "dashboard" | "students" | "admissions" | "examinations" | "fees" | "staff" | "notices" | "reports" | "certificates" | "hostel" | "attendance" | "users" | "settings";
 type UserRow = { _id: string; name: string; email: string; role: Role; permissions?: Partial<Record<ModuleKey, boolean>>; isActive: boolean; mustChangePassword: boolean; lastLoginAt?: string | null; createdAt?: string };
 type ApiResult<T> = T & { error?: string };
 const roles: Role[] = ["school_admin", "principal", "accountant", "teacher", "receptionist"];
@@ -13,14 +13,14 @@ const modules: { key: ModuleKey; label: string }[] = [
   {key:"dashboard",label:"Dashboard"},{key:"students",label:"Student Management"},{key:"admissions",label:"Admission Management"},
   {key:"examinations",label:"Examination & Results"},{key:"fees",label:"Fees & Payments"},{key:"staff",label:"Staff Management"},
   {key:"notices",label:"Notices & Communication"},{key:"reports",label:"Reports & Analytics"},{key:"certificates",label:"Certificates & Documents"},
-  {key:"hostel",label:"Hostel Management"},{key:"users",label:"Users & Permissions"},{key:"settings",label:"Settings & Administration"}
+  {key:"hostel",label:"Hostel Management"},{key:"attendance",label:"Student Attendance"},{key:"users",label:"Users & Permissions"},{key:"settings",label:"Settings & Administration"}
 ];
 const roleLabels: Record<Role,string> = {school_admin:"School Admin",principal:"Principal",accountant:"Accountant",teacher:"Teacher",receptionist:"Receptionist"};
 const roleDefaults: Record<Role,ModuleKey[]> = {
   school_admin: modules.map(m=>m.key),
-  principal:["dashboard","students","admissions","examinations","fees","staff","notices","reports","certificates","hostel"],
+  principal:["dashboard","students","admissions","examinations","fees","staff","notices","reports","certificates","hostel","attendance"],
   accountant:["dashboard","students","fees","notices","reports"],
-  teacher:["dashboard","students","examinations","notices"],
+  teacher:["dashboard","students","examinations","notices","attendance"],
   receptionist:["dashboard","students","admissions","notices","certificates"]
 };
 async function api<T>(url:string, init?:RequestInit):Promise<ApiResult<T>> {
