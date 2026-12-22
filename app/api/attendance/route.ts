@@ -51,12 +51,17 @@ export async function GET(request: NextRequest) {
     if (!schoolClass.sections.includes(section.toUpperCase())) {
       return NextResponse.json({ error: "The selected section does not belong to this class." }, { status: 400 });
     }
-    const [students, attendance] = await Promise.all([
-      Student.find({ classId, academicYearId, section: section.toUpperCase(), status: "active" })
+    const rosterFilter = { classId, academicYearId, section: section.toUpperCase(), status: "active" };
+    const [students, attendance, totalStudents] = await Promise.all([
+      Student.find(rosterFilter)
         .select("name admissionNumber rollNumber className section")
         .sort({ rollNumber: 1, name: 1 }).limit(500).lean(),
       AttendanceSession.findOne({ classId, academicYearId, section: section.toUpperCase(), dateKey }).lean(),
+      Student.countDocuments(rosterFilter),
     ]);
+    if (totalStudents > 500) {
+      return NextResponse.json({ error: "This class section has more than 500 active students. Attendance entry is limited to 500 students per class section." }, { status: 409 });
+    }
     return NextResponse.json({
       students,
       attendance: attendance ? { records: attendance.records, markedByName: attendance.markedByName, updatedAt: attendance.updatedAt } : null,
@@ -90,7 +95,8 @@ export async function POST(request: NextRequest) {
     ]);
     if (!schoolClass || !academicYear) return NextResponse.json({ error: "Class or academic year not found." }, { status: 404 });
     if (!schoolClass.sections.includes(section.toUpperCase())) return NextResponse.json({ error: "The selected section does not belong to this class." }, { status: 400 });
-    if (students.length !== ids.length) return NextResponse.json({ error: "The attendance list contains students who are not actively enrolled in this class, section and academic year. Reload the class list and try again." }, { status: 409 });
+    const enrolledCount = await Student.countDocuments({ classId, academicYearId, section: section.toUpperCase(), status: "active" });
+    if (students.length !== ids.length || ids.length !== enrolledCount) return NextResponse.json({ error: "The attendance list does not match the complete active class roster. Reload the class list and try again." }, { status: 409 });
 
     const studentById = new Map(students.map(student => [student._id.toString(), student]));
     const records = parsed.data.records.map(record => {
