@@ -7,7 +7,7 @@ import { signOut, useSession } from "next-auth/react";
 import {
   LayoutDashboard, Users, UserRoundPlus, GraduationCap, Wallet,
   BriefcaseBusiness, Megaphone, ChartNoAxesCombined, FileBadge,
-  Building2, ShieldCheck, Settings, Bell, Menu, PanelLeftClose, PanelLeftOpen, X, LogOut
+  Building2, ShieldCheck, Settings, Bell, Menu, PanelLeftClose, PanelLeftOpen, X, LogOut, BookText
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -19,7 +19,7 @@ type NavigationGroup = { label: string; items: NavigationItem[] };
 const groups: NavigationGroup[] = [
   { label: "OVERVIEW", items: [{ label: "Dashboard", href: "/", Icon: LayoutDashboard }, { label: "Students", href: "/students", Icon: Users }, { label: "Admissions", href: "/admissions", Icon: UserRoundPlus }, { label: "Examinations", href: "/examinations", Icon: GraduationCap }, { label: "Fees & payments", href: "/fees", Icon: Wallet }] },
   { label: "SCHOOL", items: [{ label: "Staff", href: "/staff", Icon: BriefcaseBusiness }, { label: "Notices", href: "/notices", Icon: Megaphone }, { label: "Reports", href: "/reports", Icon: ChartNoAxesCombined }, { label: "Certificates", href: "/certificates", Icon: FileBadge }, { label: "Hostel", href: "/hostel", Icon: Building2 }] },
-  { label: "ADMINISTRATION", items: [{ label: "Users & permissions", href: "/users", Icon: ShieldCheck }, { label: "Settings", href: "/settings", Icon: Settings }] }
+  { label: "ADMINISTRATION", items: [{ label: "Users & permissions", href: "/users", Icon: ShieldCheck }, { label: "Admin notes", href: "/admin-notes", Icon: BookText }, { label: "Settings", href: "/settings", Icon: Settings }] }
 ];
 
 export default function WorkspaceShell({ children }: { children: ReactNode }) {
@@ -77,7 +77,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
 
   const role = session?.user?.role as Role | undefined;
   const permissions = session?.user?.permissions;
-  const allowedItems = groups.flatMap(group => group.items).filter(item => {
+  const allowedItems = groups.flatMap(group => group.items).filter(item => {\n    if (item.href === "/admin-notes") return role === "school_admin";
     const moduleByPath: Record<string, ModuleKey> = { "/": "dashboard", "/students": "students", "/admissions": "admissions", "/examinations": "examinations", "/fees": "fees", "/staff": "staff", "/notices": "notices", "/reports": "reports", "/certificates": "certificates", "/hostel": "hostel", "/users": "users", "/settings": "settings" };
     const moduleKey = moduleByPath[item.href];
     return role === "school_admin" || (role ? (permissions?.[moduleKey] ?? ROLE_DEFAULTS[role]?.[moduleKey] ?? false) : false);
