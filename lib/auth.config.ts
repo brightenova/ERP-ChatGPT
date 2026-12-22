@@ -27,7 +27,7 @@ export const authConfig = {
         ["/students", "students"], ["/admissions", "admissions"],
         ["/examinations", "examinations"], ["/fees", "fees"],
         ["/staff", "staff"], ["/notices", "notices"], ["/reports", "reports"],
-        ["/certificates", "certificates"], ["/hostel", "hostel"],
+        ["/certificates", "certificates"], ["/hostel", "hostel"], ["/attendance", "attendance"],
         ["/users", "users"], ["/settings", "settings"],
       ];
       const required = pageModules.find(([prefix]) => pathname === prefix || pathname.startsWith(prefix + "/"))?.[1]
